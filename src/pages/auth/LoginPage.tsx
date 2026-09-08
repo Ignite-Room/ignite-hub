@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import OtpCodeInput from '@/components/OtpCodeInput';
 import igniteLogo from '@/assets/ignite-logo.png';
 import Navbar from '@/components/Navbar';
+import { isMailHost } from '@/lib/mail-host';
 import AuthStats from '@/components/auth/AuthStats';
 import AuthBackground from '@/components/auth/AuthBackground';
 import WelcomeBackSplash from '@/components/auth/WelcomeBackSplash';
@@ -166,10 +167,19 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
         }
     };
 
-    const heading = variant === 'staff' ? 'Organizer & Admin Sign In' : 'Welcome back.';
-    const subheading = variant === 'staff'
-        ? 'Sign in with your organizer or admin account'
-        : 'Sign in to your Ignite Room account.';
+    const onMailHost = isMailHost();
+
+    // Signing in on the mail hostname is a separate act from signing in to the site —
+    // different origin, different session — so the copy should say so rather than
+    // leaving people wondering why they are being asked again.
+    const heading = onMailHost ? 'Ignite Mail'
+        : variant === 'staff' ? 'Organizer & Admin Sign In'
+            : 'Welcome back.';
+    const subheading = onMailHost
+        ? 'Sign in to open your staff mailbox.'
+        : variant === 'staff'
+            ? 'Sign in with your organizer or admin account'
+            : 'Sign in to your Ignite Room account.';
 
     if (isAuthenticated && currentUser && step === 'credentials') {
         return (
@@ -193,9 +203,11 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
     return (
         <div className="min-h-screen bg-background relative overflow-hidden">
             <AuthBackground />
-            <Navbar />
+            {/* The mail hostname has none of the marketing site's routes, so its nav links
+                would all dead-end in the catch-all. Sign-in there is just the form. */}
+            {!onMailHost && <Navbar />}
 
-            <div className="flex flex-col items-center justify-center px-4 pt-32 pb-16 relative z-10">
+            <div className={`flex flex-col items-center justify-center px-4 pb-16 relative z-10 ${onMailHost ? 'pt-16' : 'pt-32'}`}>
                 <Link to="/" className="flex items-center gap-2.5 mb-8">
                     <img src={igniteLogo} alt="Ignite Room" className="h-9 w-auto" />
                     <span className="text-2xl font-bold text-gradient">Ignite Room</span>
@@ -208,7 +220,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                     className="w-full max-w-md relative"
                 >
                     <div className="glass-card rounded-md p-6 sm:p-8 border border-border/50 shadow-2xl">
-                        {step === 'credentials' && variant === 'general' && (
+                        {step === 'credentials' && variant === 'general' && !onMailHost && (
                             <div className="flex items-center gap-6 mb-6 border-b border-border/50">
                                 <span className="text-foreground font-semibold text-sm pb-3 border-b-2 border-primary">Sign in</span>
                                 <Link to="/signup" className="text-muted-foreground hover:text-foreground font-semibold text-sm pb-3 transition-colors">Create account</Link>
@@ -298,7 +310,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                                             Not an organizer or admin?{' '}
                                             <Link to="/login" className="text-primary hover:text-primary/80 font-medium transition-colors">Go to regular sign in</Link>
                                         </p>
-                                    ) : (
+                                    ) : onMailHost ? null : (
                                         <>
                                             <p className="mt-6 text-center text-sm text-muted-foreground">
                                                 New here?{' '}
@@ -475,7 +487,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                     </div>
                 </motion.div>
 
-                {step === 'credentials' && <AuthStats stats={stats} />}
+                {step === 'credentials' && !onMailHost && <AuthStats stats={stats} />}
             </div>
         </div>
     );
