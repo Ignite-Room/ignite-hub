@@ -36,6 +36,11 @@ const CareersAdmin = lazy(() => import("./pages/admin/CareersAdmin"));
 import ChallengePage from "./pages/careers/ChallengePage";
 import InterviewPage from "./pages/careers/InterviewPage";
 const MailCenter = lazy(() => import("./pages/admin/MailCenter"));
+const MailboxAdmin = lazy(() => import("./pages/admin/MailboxAdmin"));
+
+// Ignite Mail — staff webmail. Deliberately unlinked from every nav; /mail is
+// reachable only by typing the URL, and the page tells crawlers to stay away.
+const MailPage = lazy(() => import("./pages/mail/MailPage"));
 
 // Ambassador platform pages
 import AmbassadorLanding from "./pages/ambassador/AmbassadorLanding";
@@ -234,6 +239,9 @@ const App = () => (
             <Route path="/ambassador/admin/mail" element={
               <AdminRoute><MailCenter /></AdminRoute>
             } />
+            <Route path="/ambassador/admin/mailboxes" element={
+              <AdminRoute><MailboxAdmin /></AdminRoute>
+            } />
 
             {/* Public pages */}
             <Route path="/ambassador/leaderboard" element={<LeaderboardPage />} />
@@ -249,6 +257,14 @@ const App = () => (
             } />
             <Route path="/account" element={
               <ProtectedRoute><AccountPage /></ProtectedRoute>
+            } />
+
+            {/* ── Ignite Mail ───────────────────────────────────── */}
+            {/* Not linked from anywhere in the site. ProtectedRoute only checks that
+                somebody is signed in; the real gates (a mailbox, mandatory authenticator
+                2FA, and a step-up mail session) live inside MailPage and the API. */}
+            <Route path="/mail" element={
+              <ProtectedRoute><MailPage /></ProtectedRoute>
             } />
 
             {/* Legacy redirects — in case bookmarks exist */}

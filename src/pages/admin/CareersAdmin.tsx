@@ -59,7 +59,7 @@ interface Application {
     id: string; roleId: string; name: string; email: string; phone: string;
     college: string; yearOfStudy: string | null; githubUrl: string | null;
     portfolioUrl: string | null; projectUrl: string | null; coverLetter: string;
-    resumeUrl: string; status: AppStatus; adminNote: string | null;
+    status: AppStatus; adminNote: string | null;
     reviewedAt: string | null; createdAt: string;
     role: { title: string; slug: string; type: JobType };
 }
@@ -293,19 +293,25 @@ function ReviewPanel({ app, onClose, onUpdate, onDelete }: {
     const [emailSent, setEmailSent] = useState<'shortlist' | 'rejection' | null>(null);
     const [emailError, setEmailError] = useState('');
     const [deleteConfirmLocal, setDeleteConfirmLocal] = useState(false);
-    const handleDownload = async () => {
-        try {
-            const r = await fetch(app.resumeUrl);
-            const blob = await r.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${app.name.replace(/\s+/g, '_')}_resume.pdf`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        } catch {
-            window.open(app.resumeUrl, '_blank');
-        }
+
+    // Résumés live in a private bucket. The panel asks the API for a short-lived signed
+    // link when it opens, rather than the application row carrying a permanent public URL.
+    const [resume, setResume] = useState<{ viewUrl: string; downloadUrl: string } | null>(null);
+    const [resumeError, setResumeError] = useState('');
+
+    useEffect(() => {
+        let cancelled = false;
+        setResume(null);
+        setResumeError('');
+        adminFetch(`applications/${app.id}/resume`)
+            .then((r) => { if (!cancelled) setResume({ viewUrl: r.viewUrl, downloadUrl: r.downloadUrl }); })
+            .catch((e) => { if (!cancelled) setResumeError(e instanceof Error ? e.message : 'Could not load the resume'); });
+        return () => { cancelled = true; };
+    }, [app.id]);
+
+    const handleDownload = () => {
+        // The signed URL already carries a download disposition and the candidate's name.
+        if (resume) window.open(resume.downloadUrl, '_blank', 'noopener,noreferrer');
     };
 
     const handleSendEmail = async (type: 'shortlist' | 'rejection') => {
@@ -416,17 +422,25 @@ function ReviewPanel({ app, onClose, onUpdate, onDelete }: {
                     <section>
                         <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Resume</h3>
                         <div className="overflow-hidden rounded-md border border-border/40 bg-secondary/10" style={{ height: '420px' }}>
-                            <iframe src={app.resumeUrl} title="Resume" className="h-full w-full" />
+                            {resume ? (
+                                <iframe src={resume.viewUrl} title="Resume" className="h-full w-full" />
+                            ) : (
+                                <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
+                                    {resumeError || 'Preparing a secure link…'}
+                                </div>
+                            )}
                         </div>
                         <div className="mt-3 flex gap-2">
                             <button
-                                onClick={() => window.open(app.resumeUrl, '_blank')}
+                                onClick={() => resume && window.open(resume.viewUrl, '_blank', 'noopener,noreferrer')}
+                                disabled={!resume}
                                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-border/50 bg-secondary/40 px-3 py-2 text-sm font-medium text-foreground hover:border-primary/40 hover:bg-primary/5 transition-colors"
                             >
                                 <ExternalLink className="h-4 w-4 text-primary" /> Open in tab
                             </button>
                             <button
                                 onClick={handleDownload}
+                                disabled={!resume}
                                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-border/50 bg-secondary/40 px-3 py-2 text-sm font-medium text-foreground hover:border-border hover:bg-secondary/60 transition-colors"
                             >
                                 <Download className="h-4 w-4" /> Download
