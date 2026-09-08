@@ -4,7 +4,7 @@ import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import {
     Search, X, Lock, RefreshCw, Archive, Trash2, MailOpen, Mail, Clock,
-    Tag, ShieldAlert, ShieldCheck, ArchiveRestore, Keyboard, ChevronDown, Loader2, Menu,
+    Tag, ShieldAlert, ShieldCheck, ArchiveRestore, Keyboard, ChevronDown, Loader2, Menu, Settings2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,7 @@ import {
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
+import { Link } from 'react-router-dom';
 import {
     mailApi, clearMailToken, MailLockedError, setMailToken,
     MailThread, MailMessage, MailView, ThreadAction,
@@ -34,7 +35,7 @@ const PAGE_SIZE = 50;
 
 export default function MailApp({ onLocked }: MailAppProps) {
     const queryClient = useQueryClient();
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === 'dark';
 
@@ -554,6 +555,11 @@ export default function MailApp({ onLocked }: MailAppProps) {
                             </>
                         )}
                         <DropdownMenuItem onClick={() => setSettingsOpen(true)}>Mail settings</DropdownMenuItem>
+                        {isAdmin && (
+                            <DropdownMenuItem asChild>
+                                <Link to="/admin"><Settings2 className="mr-2 h-4 w-4" /> Manage mailboxes</Link>
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem onClick={() => void lock()} className="text-destructive focus:text-destructive">
                             <Lock className="mr-2 h-4 w-4" /> Lock mail
                         </DropdownMenuItem>

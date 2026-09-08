@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
@@ -6,7 +6,6 @@ import {
     Mail, Plus, Users, ShieldAlert, Trash2, Pause, Play, Loader2,
     Copy, Check, AtSign, HardDrive, ScrollText, UserPlus,
 } from 'lucide-react';
-import AdminLayout from '@/components/admin/AdminLayout';
 import StatTile, { StatTileGrid } from '@/components/StatTile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +15,48 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { mailAdminApi, AdminMailbox } from '@/lib/mail-api';
 import { formatBytes, formatFullDate } from '../mail/utils';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+
+/**
+ * Mailbox administration lives on the mail hostname, not inside the ambassador
+ * dashboard — provisioning staff mail has nothing to do with the campus ambassador
+ * programme, and mixing them made both harder to reason about. This is a deliberately
+ * plain shell so the page reads as part of Ignite Mail.
+ */
+function MailAdminShell({ children }: { children: React.ReactNode }) {
+    // The whole mail hostname stays out of search results.
+    useEffect(() => {
+        const meta = document.createElement('meta');
+        meta.name = 'robots';
+        meta.content = 'noindex, nofollow, noarchive';
+        document.head.appendChild(meta);
+        const previousTitle = document.title;
+        document.title = 'Mailboxes · Ignite Mail';
+        return () => { document.head.removeChild(meta); document.title = previousTitle; };
+    }, []);
+
+    return (
+        <div className="min-h-screen bg-background">
+            <header className="border-b border-border">
+                <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
+                    <div className="flex items-center gap-2">
+                        <span className="text-lg font-extrabold tracking-tight text-primary">Ignite</span>
+                        <span className="text-lg font-semibold text-foreground">Mail</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground">Mailboxes</span>
+                    <Link
+                        to="/"
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    >
+                        <ArrowLeft className="h-4 w-4" /> Back to inbox
+                    </Link>
+                </div>
+            </header>
+            <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>
+        </div>
+    );
+}
 
 /**
  * Staff mailbox provisioning.
@@ -35,7 +76,7 @@ export default function MailboxAdmin() {
     const totalUsed = rows.reduce((sum, m) => sum + m.usedBytes, 0);
 
     return (
-        <AdminLayout title="Staff Mailboxes" breadcrumb={['Admin', 'Ignite Mail']}>
+        <MailAdminShell>
             {mailboxes.isLoading && (
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             )}
@@ -87,7 +128,7 @@ export default function MailboxAdmin() {
             />
 
             <AuditDialog open={auditOpen} onClose={() => setAuditOpen(false)} />
-        </AdminLayout>
+        </MailAdminShell>
     );
 }
 

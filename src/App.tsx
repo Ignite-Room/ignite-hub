@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./lib/auth-context";
+import { isMailHost, mailAppUrl } from "./lib/mail-host";
 import { ProtectedRoute, AdminRoute, PartnerRoute, LandingRoute } from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import { Analytics } from "@vercel/analytics/react";
@@ -89,6 +90,32 @@ const AdminPayoutDetailPage = lazy(() => import("./pages/admin/AdminPayoutDetail
 
 const queryClient = new QueryClient();
 
+/**
+ * Everything served from mail.igniteroom.in.
+ *
+ * Deliberately tiny: the mail app, the mailbox admin, and a login page for people who
+ * arrive here without a session. Anything else bounces to the inbox rather than falling
+ * through to the marketing site, so this hostname is only ever mail.
+ *
+ * The main site's routes are not mounted here at all, which is the point — a different
+ * origin, a different route table, and no accidental way to wander into the dashboard.
+ */
+const MailHostRoutes = () => (
+  <Routes>
+    <Route path="/" element={<ProtectedRoute><MailPage /></ProtectedRoute>} />
+    <Route path="/admin" element={<AdminRoute><MailboxAdmin /></AdminRoute>} />
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
+
+/** Leaves the SPA entirely — the mail app is a different origin, not another route. */
+function ExternalRedirect({ to }: { to: string }) {
+  window.location.replace(to);
+  return null;
+}
+
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
     <QueryClientProvider client={queryClient}>
@@ -104,6 +131,7 @@ const App = () => (
               <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
             </div>
           }>
+          {isMailHost() ? <MailHostRoutes /> : (
           <Routes>
             {/* ── Main Site ─────────────────────────────────────── */}
             <Route path="/" element={<LandingRoute><Index /></LandingRoute>} />
@@ -239,9 +267,6 @@ const App = () => (
             <Route path="/ambassador/admin/mail" element={
               <AdminRoute><MailCenter /></AdminRoute>
             } />
-            <Route path="/ambassador/admin/mailboxes" element={
-              <AdminRoute><MailboxAdmin /></AdminRoute>
-            } />
 
             {/* Public pages */}
             <Route path="/ambassador/leaderboard" element={<LeaderboardPage />} />
@@ -259,13 +284,11 @@ const App = () => (
               <ProtectedRoute><AccountPage /></ProtectedRoute>
             } />
 
-            {/* ── Ignite Mail ───────────────────────────────────── */}
-            {/* Not linked from anywhere in the site. ProtectedRoute only checks that
-                somebody is signed in; the real gates (a mailbox, mandatory authenticator
-                2FA, and a step-up mail session) live inside MailPage and the API. */}
-            <Route path="/mail" element={
-              <ProtectedRoute><MailPage /></ProtectedRoute>
-            } />
+            {/* ── Ignite Mail lives on its own hostname ─────────── */}
+            {/* Old paths bounce across so existing bookmarks keep working. Vercel also
+                redirects these server-side; this is the in-app fallback for SPA navigation. */}
+            <Route path="/mail" element={<ExternalRedirect to={mailAppUrl('/')} />} />
+            <Route path="/ambassador/admin/mailboxes" element={<ExternalRedirect to={mailAppUrl('/admin')} />} />
 
             {/* Legacy redirects — in case bookmarks exist */}
             <Route path="/dashboard" element={<Navigate to="/ambassador/dashboard" replace />} />
@@ -275,6 +298,7 @@ const App = () => (
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          )}
           </Suspense>
         </BrowserRouter>
       </TooltipProvider>
