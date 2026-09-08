@@ -210,7 +210,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
             <div className={`flex flex-col items-center justify-center px-4 pb-16 relative z-10 ${onMailHost ? 'pt-16' : 'pt-32'}`}>
                 <Link to="/" className="flex items-center gap-2.5 mb-8">
                     <img src={igniteLogo} alt="Ignite Room" className="h-9 w-auto" />
-                    <span className="text-2xl font-bold text-gradient">Ignite Room</span>
+                    <span className="text-2xl font-bold text-gradient">{onMailHost ? 'Ignite Mail' : 'Ignite Room'}</span>
                 </Link>
 
                 <motion.div
@@ -238,7 +238,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                                 >
                                     <div className="mb-6">
                                         <h1 className="text-2xl font-bold text-foreground mb-1">
-                                            {variant === 'staff' ? heading : (
+                                            {variant === 'staff' || onMailHost ? heading : (
                                                 <>Welcome <span className="text-gradient">back.</span></>
                                             )}
                                         </h1>
