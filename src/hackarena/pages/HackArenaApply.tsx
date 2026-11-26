@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ClipboardList, FlaskConical, Loader2, Lock } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarDays, CheckCircle2, ClipboardList, FlaskConical, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useSEO } from '@/hooks/use-seo';
 import HALayout from '../components/HALayout';
@@ -245,6 +245,79 @@ function ApplicationForm({ preview }: { preview: boolean }) {
   );
 }
 
+const NEEDS = [
+  {
+    key: 'college',
+    icon: Building2,
+    title: 'College',
+    items: ['College name', 'City & state', 'Website', 'Type (Govt / Private / Deemed)', 'Approx. tech students'],
+    span: 'sm:col-span-4',
+    tone: 'default',
+  },
+  {
+    key: 'round',
+    icon: CalendarDays,
+    title: 'Campus round plan',
+    items: ['Preferred date', 'Backup date', '10 Feb – 25 Apr 2027', 'Expected teams (min. 20)', 'Venue'],
+    span: 'sm:col-span-2 sm:row-span-2',
+    tone: 'accent',
+  },
+  {
+    key: 'spoc',
+    icon: GraduationCap,
+    title: 'Faculty SPOC',
+    items: ['Name', 'Dean / Faculty Coordinator / HOD', 'Department', 'Official email', 'Phone'],
+    span: 'sm:col-span-2',
+    tone: 'default',
+  },
+  {
+    key: 'student',
+    icon: UserRound,
+    title: 'Student Coordinator',
+    items: ['Name', 'Year & branch', 'Email', 'Phone', 'LinkedIn (optional)'],
+    span: 'sm:col-span-2',
+    tone: 'default',
+  },
+] as const;
+
+/** "What you'll need" as its own container, four boxes in a bento grid. */
+function WhatYoullNeed() {
+  return (
+    <div className="mb-8 rounded-3xl border border-border/80 bg-card/60 p-5 sm:p-7">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-heading text-xl font-bold"><ClipboardList className="h-5 w-5 text-primary" /> What you&apos;ll need</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Keep these handy so the SPOC and Student Coordinator can apply in one go.</p>
+        </div>
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">~5 minutes</span>
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-6">
+        {NEEDS.map((n) => {
+          const accent = n.tone === 'accent';
+          return (
+            <div
+              key={n.key}
+              className={`group rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_hsl(var(--primary)/0.5)] ${n.span} ${
+                accent ? 'border-primary/40 bg-gradient-to-br from-primary/15 via-primary/[0.06] to-transparent' : 'border-border/80 bg-background/70 hover:border-primary/40'
+              }`}
+            >
+              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${accent ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'}`}>
+                <n.icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 font-heading text-base font-bold">{n.title}</h3>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {n.items.map((it) => (
+                  <li key={it} className="rounded-full border border-border/80 bg-card px-2.5 py-1 text-xs text-foreground/85">{it}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function HackArenaApply() {
   const phase = getPhase();
   const preview = isPreviewMode();
@@ -260,7 +333,7 @@ export default function HackArenaApply() {
   return (
     <HALayout>
       <section className="relative overflow-hidden pt-28 pb-10 md:pt-36 md:pb-14">
-        <GridGlow />
+        <GridGlow soft />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link to={HA_BASE} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> HackArena 2027
@@ -285,29 +358,15 @@ export default function HackArenaApply() {
 
         <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
           <div>
+            {(phase === 'pre' || formOpen) && <WhatYoullNeed />}
             {formOpen ? (
               <ApplicationForm preview={preview && phase !== 'open'} />
             ) : phase === 'pre' ? (
               <div className="rounded-3xl border border-border/80 bg-card/50 p-7 md:p-10">
                 <Lock className="h-8 w-8 text-primary" />
                 <h2 className="mt-5 font-heading text-2xl md:text-3xl font-extrabold">Applications open on 25 November 2026.</h2>
-                <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST. Line up the details below so your SPOC and Student Coordinator can apply in one go.</p>
+                <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST. Line up the details above so your SPOC and Student Coordinator can apply in one go.</p>
                 <div className="mt-8 max-w-lg"><Countdown target={HA_DATES.applicationsOpen} label="Applications open in" /></div>
-                <div className="mt-10">
-                  <h3 className="flex items-center gap-2 font-heading text-lg font-bold"><ClipboardList className="h-5 w-5 text-primary" /> What you&apos;ll need</h3>
-                  <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 text-sm text-foreground/85">
-                    {[
-                      'College name, city, state, website and type',
-                      'Approx. number of tech students',
-                      "Faculty SPOC's name, designation, department, official email and phone",
-                      "Student Coordinator's name, year, branch, email and phone",
-                      'Preferred and backup round dates (10 Feb – 25 Apr 2027)',
-                      'Expected teams (min. 20) and venue',
-                    ].map((x) => (
-                      <li key={x} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{x}</li>
-                    ))}
-                  </ul>
-                </div>
               </div>
             ) : (
               <div className="rounded-3xl border border-border/80 bg-card/50 p-7 md:p-10">

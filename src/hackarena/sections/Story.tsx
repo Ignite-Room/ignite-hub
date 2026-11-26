@@ -1,4 +1,5 @@
-import { Check, Clock, IndianRupee, Lightbulb, MapPin, Sparkles, Trophy } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, Clock, Hammer, IndianRupee, Lightbulb, MapPin, School, Sparkles, Trophy } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import RevealOnScroll from '@/components/design-system/RevealOnScroll';
 import { HA, HA_BASE, HAPhase } from '../config';
@@ -7,6 +8,12 @@ import { GhostButton, PrimaryButton, Section, SectionHeading, SponsorLogo } from
 import type { Sponsor } from '../api';
 
 // ── How it works ───────────────────────────────────────────────────────────
+
+const JOURNEY = [
+  { label: 'Your campus', icon: School, ring: 'border-primary', text: 'text-primary' },
+  { label: 'Prototype', icon: Hammer, ring: 'border-[hsl(15_95%_55%)]', text: 'text-[hsl(15_95%_50%)]' },
+  { label: 'Bangalore', icon: Trophy, ring: 'border-[hsl(38_100%_55%)]', text: 'text-[hsl(32_100%_45%)] dark:text-[hsl(38_100%_60%)]' },
+];
 
 export function HowItWorks() {
   return (
@@ -17,11 +24,41 @@ export function HowItWorks() {
         title={<>Three stages, from your campus <span className="text-gradient">to Bangalore.</span></>}
         lead="Every team starts at their own college. The best ideas get built, and the best builds go to the Grand Finale."
       />
-      <div className="relative grid gap-5 md:grid-cols-3">
-        <div aria-hidden className="hidden md:block absolute top-[38px] left-[8%] right-[8%] h-px bg-gradient-to-r from-primary/0 via-primary/50 to-primary/0" />
+      {/* Journey path: Your campus → Prototype → Bangalore (desktop) */}
+      <div aria-hidden className="relative mb-8 hidden md:grid grid-cols-3">
+        <div className="absolute left-[16.66%] right-[16.66%] top-[22px] h-[3px] overflow-hidden rounded-full bg-border/70">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 1.4, ease: 'easeInOut' }}
+            className="h-full origin-left bg-gradient-to-r from-primary via-[hsl(15_95%_55%)] to-[hsl(38_100%_55%)]"
+          />
+        </div>
+        {JOURNEY.map((j, i) => (
+          <motion.div
+            key={j.label}
+            initial={{ opacity: 0, scale: 0.6 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ delay: 0.2 + i * 0.45, type: 'spring', stiffness: 260, damping: 18 }}
+            className="relative flex flex-col items-center"
+          >
+            <span className={`flex h-12 w-12 items-center justify-center rounded-full border-2 bg-background shadow-[0_0_24px_-4px_hsl(var(--primary)/0.6)] ${j.ring}`}>
+              <j.icon className={`h-5 w-5 ${j.text}`} />
+            </span>
+            <span className={`mt-3 font-mono text-[11px] uppercase tracking-[0.16em] ${j.text}`}>{j.label}</span>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="relative grid gap-5 md:grid-cols-3 pl-7 md:pl-0">
+        {/* Journey path (mobile, vertical) */}
+        <div aria-hidden className="md:hidden absolute left-[9px] top-3 bottom-3 w-[3px] rounded-full bg-gradient-to-b from-primary via-[hsl(15_95%_55%)] to-[hsl(38_100%_55%)]" />
         {STAGES.map((s, i) => (
           <RevealOnScroll key={s.n} delay={i * 0.1} className="relative">
-            <div className="h-full rounded-2xl border border-border/80 bg-card/60 p-6 md:p-7 hover:border-primary/40 transition-colors">
+            <span aria-hidden className={`md:hidden absolute -left-[26px] top-7 h-4 w-4 rounded-full border-[3px] bg-background ${JOURNEY[i].ring}`} />
+            <div className="h-full rounded-2xl border border-border/80 bg-card p-6 md:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_20px_50px_-24px_hsl(var(--primary)/0.5)]">
               <div className="flex items-center justify-between">
                 <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-full border border-primary/50 bg-background font-mono text-sm font-bold text-primary shadow-[0_0_24px_-4px_hsl(var(--primary)/0.6)]">
                   {s.n}
@@ -130,16 +167,20 @@ export function ForColleges({ phase }: { phase: HAPhase }) {
         lead="For Deans, HODs and faculty coordinators. A Faculty SPOC applies together with a Student Coordinator."
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 auto-rows-fr">
           {WHY_HOST.map((w, i) => (
-            <RevealOnScroll key={w.title} delay={i * 0.05} className="rounded-2xl border border-border/80 bg-card/60 p-6">
-              <div className="font-mono text-xs text-primary">0{i + 1}</div>
-              <h3 className="mt-3 font-heading text-lg font-bold leading-snug">{w.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{w.body}</p>
+            <RevealOnScroll key={w.title} delay={i * 0.05} className="h-full">
+              <div className="group flex h-full flex-col items-start rounded-2xl border border-border/80 bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_22px_50px_-22px_hsl(var(--primary)/0.45)]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  0{i + 1}
+                </span>
+                <h3 className="mt-4 min-h-[2.75rem] font-heading text-lg font-bold leading-snug">{w.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{w.body}</p>
+              </div>
             </RevealOnScroll>
           ))}
         </div>
-        <RevealOnScroll className="rounded-2xl border border-border/80 bg-background/60 p-6 md:p-8 flex flex-col">
+        <RevealOnScroll className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 flex flex-col transition-all duration-300 hover:border-primary/40 hover:shadow-[0_22px_50px_-22px_hsl(var(--primary)/0.45)]">
           <h3 className="font-heading text-xl font-bold">What your college does</h3>
           <ul className="mt-5 space-y-3.5">
             {COLLEGE_DUTIES.map((d) => (
@@ -176,8 +217,10 @@ export function Finale({ hasFinalists }: { hasFinalists: boolean }) {
   return (
     <section id="finale" className="relative scroll-mt-20 overflow-hidden border-y border-border/70">
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,hsl(var(--primary)/0.28),transparent_70%)]" />
-      <div aria-hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center font-heading font-extrabold text-[22vw] leading-none tracking-[-0.06em] text-foreground/[0.03] whitespace-nowrap">
-        BANGALORE
+      <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+        <span className="select-none whitespace-nowrap font-heading font-extrabold leading-none tracking-[-0.05em] text-[13.5vw] xl:text-[200px] text-transparent bg-clip-text bg-gradient-to-b from-foreground/[0.07] to-foreground/[0.02]">
+          BANGALORE
+        </span>
       </div>
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
         <SectionHeading
@@ -189,11 +232,15 @@ export function Finale({ hasFinalists }: { hasFinalists: boolean }) {
         />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {facts.map((f, i) => (
-            <RevealOnScroll key={f.k} delay={i * 0.07} className="rounded-2xl border border-border/80 bg-background/70 backdrop-blur p-5 sm:p-6">
-              <f.icon className="h-5 w-5 text-primary" />
-              <div className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{f.k}</div>
-              <div className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold">{f.v}</div>
-              <div className="mt-1 text-xs text-muted-foreground">{f.sub}</div>
+            <RevealOnScroll key={f.k} delay={i * 0.07} className="h-full">
+              <div className="group h-full rounded-2xl border border-border/80 bg-background/70 backdrop-blur p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:bg-background hover:shadow-[0_24px_55px_-24px_hsl(var(--primary)/0.6)]">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary">
+                  <f.icon className="h-5 w-5 text-primary transition-colors group-hover:text-primary-foreground" />
+                </span>
+                <div className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{f.k}</div>
+                <div className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold transition-colors group-hover:text-primary">{f.v}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{f.sub}</div>
+              </div>
             </RevealOnScroll>
           ))}
         </div>

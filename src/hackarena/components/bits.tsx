@@ -84,9 +84,20 @@ export function GhostButton({ children, onClick, to, href, className = '' }: { c
 // ── Background ─────────────────────────────────────────────────────────────
 
 /** Faint grid + crimson glow used behind heroes. */
-export function GridGlow({ className = '' }: { className?: string }) {
+export function GridGlow({ className = '', soft = false }: { className?: string; soft?: boolean }) {
+  if (soft) {
+    // Smooth wash with no grid lines or hard glow edge (used on form pages).
+    return (
+      <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_50%_-10%,hsl(var(--primary)/0.10),transparent_70%)] dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_-10%,hsl(var(--primary)/0.20),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_95%_20%,hsl(20_100%_55%/0.07),transparent_70%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
+      </div>
+    );
+  }
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      <div className="absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-b from-transparent to-background" />
       <div
         className="absolute inset-0 opacity-[0.35]"
         style={{
@@ -157,12 +168,22 @@ export function Countdown({ target, label }: { target: Date; label: string }) {
   ];
   return (
     <div>
-      <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-3">{label}</div>
+      <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+        </span>
+        {label}
+      </div>
       <div className="grid grid-cols-4 gap-2 sm:gap-3" role="timer" aria-live="off">
         {cells.map(([v, l]) => (
-          <div key={l} className="rounded-xl border border-border/80 bg-card/70 backdrop-blur px-2 py-3 text-center">
-            <div className="font-heading text-2xl sm:text-4xl font-extrabold tabular-nums text-foreground">{String(v).padStart(2, '0')}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{l}</div>
+          <div
+            key={l}
+            className="relative overflow-hidden rounded-xl border border-primary/35 bg-gradient-to-b from-primary/[0.14] to-primary/[0.03] px-2 py-3 text-center shadow-[0_10px_30px_-14px_hsl(var(--primary)/0.65)]"
+          >
+            <span aria-hidden className="absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+            <div className="font-heading text-2xl sm:text-4xl font-extrabold tabular-nums text-gradient">{String(v).padStart(2, '0')}</div>
+            <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary/80">{l}</div>
           </div>
         ))}
       </div>

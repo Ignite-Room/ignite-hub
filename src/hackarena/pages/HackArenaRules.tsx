@@ -1,9 +1,10 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Download, Printer } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Download, Printer } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useSEO } from '@/hooks/use-seo';
+import igniteLogo from '@/assets/ignite-logo.png';
 import RevealOnScroll from '@/components/design-system/RevealOnScroll';
 import HALayout from '../components/HALayout';
 import { GridGlow, PrimaryButton } from '../components/bits';
@@ -135,6 +136,13 @@ export default function HackArenaRules() {
     <HALayout>
       <section className="relative overflow-hidden pt-28 pb-12 md:pt-36 md:pb-16">
         <GridGlow />
+        {/* Ignite Room brand mark, 40% opacity, behind the hero */}
+        <img
+          src={igniteLogo}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute -right-16 top-20 h-56 w-auto select-none opacity-20 sm:-right-6 sm:top-16 sm:h-[440px] sm:opacity-40 lg:right-[6%] print:hidden"
+        />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link to={HA_BASE} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors print:hidden">
             <ArrowLeft className="h-4 w-4" /> HackArena 2027
@@ -191,16 +199,18 @@ export default function HackArenaRules() {
         </nav>
 
         <article className="min-w-0">
-          <Chapter id="about" n="01" kicker="about" title={<>What HackArena 2027 Edition <span className="text-gradient">is</span></>}>
+          <Chapter id="about" n="01" kicker="about" title={<>What <span className="text-gradient">HackArena</span> 2027 Edition is</>}>
             <p className="text-[17px] text-foreground/85 leading-relaxed">{R.intro}</p>
             <div className="grid gap-3 md:grid-cols-3">
               {R.stages.map((s, i) => (
-                <div key={s.label} className="relative rounded-2xl border border-border border-t-4 border-t-primary bg-card p-5">
-                  <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{s.label}</div>
+                <div key={s.label} className="group relative rounded-2xl border border-border border-t-4 border-t-primary bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_hsl(var(--primary)/0.5)]">
+                  <span aria-hidden className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-45 group-hover:bg-primary group-hover:text-primary-foreground">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                  <div className="pr-10 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{s.label}</div>
                   <div className="mt-2"><span className="font-heading text-2xl font-bold">{s.title}</span></div>
                   <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.body}</p>
                   {s.when && <p className="mt-2 text-sm font-bold">{s.when}</p>}
-                  {i < 2 && <ArrowRight aria-hidden className="hidden md:block absolute -right-[18px] top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />}
                 </div>
               ))}
             </div>
@@ -269,16 +279,18 @@ export default function HackArenaRules() {
           <Chapter id="shortlisting" n="05" kicker="shortlisting" title={<>20% of checked-in teams, <span className="text-gradient">up to 20</span></>}>
             <p className="text-[17px] text-foreground/85 leading-relaxed">{R.shortlistIntro}</p>
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="font-mono grid grid-cols-[1fr_0.8fr_1fr] gap-4 border-b-2 border-foreground/80 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-                <span>checked-in teams</span>
-                <span className="text-right">shortlisted</span>
-                <span>note</span>
+              <div className="font-mono grid grid-cols-[1.1fr_0.9fr_1.4fr] items-center gap-4 border-b-2 border-foreground/80 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                <span>Checked-in teams</span>
+                <span className="text-center">Shortlisted</span>
+                <span>Note</span>
               </div>
               {R.shortlistTable.map((r) => (
-                <div key={r.checkedIn} className="grid grid-cols-[1fr_0.8fr_1fr] gap-4 border-b border-border px-5 py-4 last:border-0 hover:bg-secondary/60 transition-colors">
-                  <span className="text-sm">{r.checkedIn}</span>
-                  <span className="text-right font-heading text-lg font-extrabold tabular-nums">{r.shortlisted}</span>
-                  <span className="text-sm text-muted-foreground">{r.note}</span>
+                <div key={r.checkedIn} className="grid grid-cols-[1.1fr_0.9fr_1.4fr] items-center gap-4 border-b border-border px-5 py-3.5 last:border-0 hover:bg-secondary/60 transition-colors">
+                  <span className="text-sm font-semibold tabular-nums">{r.checkedIn}</span>
+                  <span className="flex justify-center">
+                    <span className={`inline-flex h-9 min-w-[2.75rem] items-center justify-center rounded-lg px-2 font-heading text-base font-extrabold tabular-nums ${r.shortlisted === '—' ? 'text-muted-foreground' : 'bg-primary/10 text-primary'}`}>{r.shortlisted}</span>
+                  </span>
+                  <span className="text-sm text-muted-foreground">{r.note || '—'}</span>
                 </div>
               ))}
             </div>

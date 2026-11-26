@@ -123,11 +123,25 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
             <div className="absolute inset-8 rounded-full border border-primary/25" />
             <div className="absolute inset-16 rounded-full bg-primary/15 blur-2xl" />
             <img src={igniteLogo} alt="" className="relative h-36 w-auto animate-glow-pulse" />
-            <span className="absolute -right-2 top-10 rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] text-foreground">36H</span>
-            <span className="absolute -left-4 bottom-12 rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] text-foreground">₹1.5L</span>
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -right-10 top-4 rounded-2xl border border-primary/40 bg-card px-4 py-2.5 text-center shadow-[0_16px_40px_-16px_hsl(var(--primary)/0.6)]"
+            >
+              <div className="font-heading text-3xl font-extrabold leading-none text-gradient">36H</div>
+              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Grand Finale</div>
+            </motion.div>
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -left-12 bottom-6 rounded-2xl border border-primary/40 bg-card px-4 py-2.5 text-center shadow-[0_16px_40px_-16px_hsl(var(--primary)/0.6)]"
+            >
+              <div className="font-heading text-3xl font-extrabold leading-none text-gradient">₹1.5L</div>
+              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Prize pool</div>
+            </motion.div>
           </div>
 
-          <div className="lg:mt-6 rounded-2xl border border-border/80 bg-card/50 backdrop-blur-xl p-5 sm:p-6 shadow-[0_30px_80px_-30px_hsl(var(--primary)/0.45)]">
+          <div className="lg:mt-6 rounded-2xl border border-primary/40 bg-card/70 backdrop-blur-xl p-5 sm:p-6 ring-1 ring-primary/10 shadow-[0_30px_80px_-28px_hsl(var(--primary)/0.6)]">
             {milestone ? (
               <Countdown target={milestone.target} label={milestone.label} />
             ) : (

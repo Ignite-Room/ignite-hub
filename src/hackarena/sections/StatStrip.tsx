@@ -27,10 +27,11 @@ export default function StatStrip({ stats }: { stats?: HAData['stats'] }) {
           <RevealOnScroll
             key={s.label}
             delay={i * 0.06}
-            className={`px-4 sm:px-8 py-8 md:py-10 border-border/70 ${i % 2 === 1 ? 'border-l' : ''} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+            className={`group relative px-4 sm:px-8 py-8 md:py-10 border-border/70 transition-colors hover:bg-primary/[0.04] ${i % 2 === 1 ? 'border-l' : ''} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
           >
-            <div className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tabular-nums">{s.value}</div>
-            <div className="mt-1 text-sm font-semibold text-foreground/90">{s.label}</div>
+            <span aria-hidden className="absolute left-4 sm:left-8 top-0 h-[3px] w-10 rounded-b-full bg-gradient-to-r from-primary to-[hsl(15_95%_55%)] transition-all duration-300 group-hover:w-16" />
+            <div className="font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight tabular-nums text-gradient">{s.value}</div>
+            <div className="mt-2 text-base sm:text-lg font-bold text-foreground">{s.label}</div>
             <div className="mt-1 text-xs text-muted-foreground">{s.sub}</div>
           </RevealOnScroll>
         ))}
