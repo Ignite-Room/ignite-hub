@@ -139,7 +139,7 @@ export function MultiChoice({ label, options, value, onChange, error, required }
 
 export function Consent({ checked, onChange, error, children }: { checked: boolean; onChange: (v: boolean) => void; error?: string; children: ReactNode }) {
   return (
-    <label className={`flex cursor-pointer gap-3 ${error && !checked ? 'text-destructive' : ''}`}>
+    <label className={`flex gap-3 rounded-xl border p-4 cursor-pointer transition-colors ${checked ? 'border-primary/50 bg-primary/5' : error ? 'border-destructive/60' : 'border-border hover:border-primary/40'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
       <span className="text-sm text-foreground/90 leading-relaxed">{children}</span>
     </label>

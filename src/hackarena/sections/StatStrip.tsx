@@ -5,7 +5,7 @@ import type { HAData } from '../api';
 /**
  * Brief: "50 campuses · 3 stages · 36-hour finale · ₹1.5 Lakh. Swap in live counts
  * once colleges are approved." The first cell switches to the real approved count
- * as soon as the sheet reports one. Open layout: numbers separated by hairlines.
+ * as soon as the sheet reports one.
  */
 export default function StatStrip({ stats }: { stats?: HAData['stats'] }) {
   const approved = stats?.approvedColleges ?? 0;
@@ -22,13 +22,17 @@ export default function StatStrip({ stats }: { stats?: HAData['stats'] }) {
 
   return (
     <section aria-label="HackArena 2027 at a glance" className="relative">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
-        <div className="grid grid-cols-2 gap-y-10 lg:grid-cols-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-border">
           {items.map((s, i) => (
-            <RevealOnScroll key={s.label} delay={i * 0.06} className={`border-border pr-4 ${i % 2 === 1 ? 'border-l pl-5 sm:pl-8' : ''} ${i === 0 ? 'pl-0' : ''} ${i === 2 ? 'pl-0 lg:border-l lg:pl-8' : ''}`}>
+            <RevealOnScroll
+              key={s.label}
+              delay={i * 0.06}
+              className={`px-5 sm:px-7 py-7 sm:py-9 bg-card/60 ${i % 2 === 1 ? 'border-l border-border' : ''} ${i >= 2 ? 'border-t lg:border-t-0 border-border' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+            >
               <div className={`font-heading text-4xl sm:text-5xl font-semibold tracking-[-0.04em] tabular-nums ${s.accent ? 'text-primary' : 'text-foreground'}`}>{s.value}</div>
               <div className="mt-2 text-sm sm:text-base font-medium text-foreground">{s.label}</div>
-              <div className="mt-0.5 text-xs sm:text-sm text-muted-foreground">{s.sub}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">{s.sub}</div>
             </RevealOnScroll>
           ))}
         </div>

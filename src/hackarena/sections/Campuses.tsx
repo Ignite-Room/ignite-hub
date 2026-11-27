@@ -3,7 +3,7 @@ import { Building2, RotateCcw, Search, X } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { HA_BASE, HAPhase, todayIST } from '../config';
 import { Campus, CampusStatus, STATUS_META, STATUS_ORDER, effectiveCampus, sortCampuses } from '../api';
-import { CampusRow, PrimaryButton, Section, SectionHeading } from '../components/bits';
+import { CampusCard, PrimaryButton, Section, SectionHeading } from '../components/bits';
 
 const MONTHS = [
   { v: '02', label: 'February' },
@@ -72,25 +72,23 @@ export default function Campuses({
       />
 
       {loading ? (
-        <div className="divide-y divide-border border-y border-border" aria-busy="true">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 py-4">
-              <div className="h-9 w-9 rounded-xl bg-muted animate-pulse" />
-              <div className="h-4 w-1/3 rounded bg-muted animate-pulse" />
-            </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-[214px] rounded-2xl border border-border/60 bg-card/40 animate-pulse" />
           ))}
         </div>
       ) : campuses.length === 0 ? (
-        <div className="border-y border-border py-14 md:py-16">
-          <Building2 className="h-7 w-7 text-primary" />
-          <h3 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Campus rounds are coming soon</h3>
-          <p className="mt-3 max-w-xl text-muted-foreground leading-relaxed">
+        <div className="relative overflow-hidden rounded-3xl border border-dashed border-border bg-background/50 px-6 py-14 md:py-20 text-center">
+          <div aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2 h-40 w-[480px] bg-primary/15 blur-3xl" />
+          <Building2 className="relative mx-auto h-10 w-10 text-primary" />
+          <h3 className="relative mt-5 font-heading text-2xl md:text-3xl font-semibold">Campus rounds are coming soon</h3>
+          <p className="relative mx-auto mt-3 max-w-xl text-muted-foreground leading-relaxed">
             {error
               ? "We couldn't load the campus list just now."
               : 'Campus rounds run from 10 February to 25 April 2027. Each college appears here as soon as its registration page opens.'}
             {canApply && !error && " Don't see your college? Ask your Dean, HOD or a faculty coordinator to apply before 5 January 2027."}
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <div className="relative mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             {error ? (
               <button onClick={onRetry} className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold hover:border-primary/60 hover:text-primary transition-colors">
                 <RotateCcw className="h-4 w-4" /> Try again
@@ -105,7 +103,7 @@ export default function Campuses({
           {/* Stations: campuses per city / region */}
           {cityCounts.length > 1 && (
             <div className="mb-8">
-              <div className="mb-3 text-sm text-muted-foreground">Browse by city</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Stations</div>
               <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap snap-x">
                 {cityCounts.map(([name, count]) => {
                   const active = city === name;
@@ -114,12 +112,12 @@ export default function Campuses({
                       key={name}
                       onClick={() => setCity(active ? '' : name)}
                       aria-pressed={active}
-                      className={`snap-start shrink-0 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                        active ? 'bg-foreground text-background' : 'text-foreground/80 hover:bg-secondary'
+                      className={`snap-start shrink-0 inline-flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm transition-colors ${
+                        active ? 'border-primary bg-primary/15 text-foreground' : 'border-border bg-card/60 text-foreground/85 hover:border-primary/50'
                       }`}
                     >
-                      <span className="font-medium">{name}</span>
-                      <span className={`font-mono text-[11px] ${active ? 'text-background/70' : 'text-muted-foreground'}`}>{count}</span>
+                      <span className="font-semibold">{name}</span>
+                      <span className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{count}</span>
                     </button>
                   );
                 })}
@@ -170,19 +168,11 @@ export default function Campuses({
           </div>
 
           {filtered.length > 0 ? (
-            <div className="divide-y divide-border border-y border-border">
-              <div className="hidden grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_170px_16px] gap-6 py-3 text-xs text-muted-foreground md:grid">
-                <span />
-                <span>College</span>
-                <span>Round date</span>
-                <span>City</span>
-                <span>Status</span>
-                <span />
-              </div>
-              {filtered.map((c) => <CampusRow key={c.slug} campus={c} />)}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((c) => <CampusCard key={c.slug} campus={c} />)}
             </div>
           ) : (
-            <div className="border-y border-border py-12 text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
               No campus rounds match these filters.{' '}
               <button onClick={reset} className="text-primary hover:underline">Clear filters</button>
             </div>

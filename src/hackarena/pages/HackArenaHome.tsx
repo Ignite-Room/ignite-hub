@@ -3,7 +3,7 @@ import { useSEO, useStructuredData } from '@/hooks/use-seo';
 import HALayout from '../components/HALayout';
 import { HA, HA_DATES, getPhase } from '../config';
 import { useHAData } from '../api';
-import Hero from '../sections/Hero';
+import Hero, { HypeBand, LogoStrip } from '../sections/Hero';
 import StatStrip from '../sections/StatStrip';
 import Campuses from '../sections/Campuses';
 import { Finale, ForColleges, HowItWorks, KeyDates, Theme } from '../sections/Story';
@@ -44,7 +44,9 @@ export default function HackArenaHome() {
   return (
     <HALayout>
       <Hero phase={phase} titleSponsor={sponsors.find((s) => s.tier === 'title')} />
+      <LogoStrip />
       <StatStrip stats={data?.stats} />
+      <HypeBand />
       <HowItWorks />
       <Campuses campuses={data?.campuses ?? []} loading={isLoading} error={isError} phase={phase} onRetry={() => refetch()} />
       <KeyDates />
