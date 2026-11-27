@@ -37,7 +37,7 @@ function Chapter({ id, n, kicker, title, children }: { id: string; n: string; ki
 
 function RuleTable({ head, rows }: { head: [string, string]; rows: { rule: string; detail: string }[] }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="border-y border-border">
       <div className="font-mono grid grid-cols-[0.8fr_1.6fr] gap-4 border-b-2 border-foreground/80 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
         <span>{head[0]}</span>
         <span>{head[1]}</span>
@@ -84,7 +84,7 @@ function Checklist() {
   const count = done.filter(Boolean).length;
   const total = done.length;
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+    <div className="border-t border-border pt-6">
       <div className="flex items-center justify-between gap-4">
         <span className="text-xs text-muted-foreground">Tick items off as you go (saved on this device)</span>
         <span className="font-mono shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">
@@ -203,8 +203,8 @@ export default function HackArenaRules() {
             <p className="text-[17px] text-foreground/85 leading-relaxed">{R.intro}</p>
             <div className="grid gap-3 md:grid-cols-3">
               {R.stages.map((s, i) => (
-                <div key={s.label} className="group relative rounded-2xl border border-border border-t-4 border-t-primary bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_hsl(var(--primary)/0.5)]">
-                  <span aria-hidden className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-45 group-hover:bg-primary group-hover:text-primary-foreground">
+                <div key={s.label} className="group relative border-t-2 border-primary pt-5 pr-10 transition-all duration-300 ">
+                  <span aria-hidden className="absolute right-0 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-45 group-hover:bg-primary group-hover:text-primary-foreground">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                   <div className="pr-10 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{s.label}</div>
@@ -215,7 +215,7 @@ export default function HackArenaRules() {
               ))}
             </div>
             <h3 className="pt-2 font-heading text-xl font-semibold">Key dates</h3>
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="border-y border-border">
               <div className="font-mono grid grid-cols-[1fr_1.4fr] gap-4 border-b-2 border-foreground/80 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 <span>milestone</span>
                 <span>date / deadline</span>
@@ -231,7 +231,7 @@ export default function HackArenaRules() {
           </Chapter>
 
           <Chapter id="join" n="02" kicker="how a college joins" title={<>Apply, get approved, <span className="text-primary">go live on Nymble</span></>}>
-            <ol className="overflow-hidden rounded-2xl border border-border bg-card">
+            <ol className="border-y border-border">
               {R.joinSteps.map((s, i) => (
                 <li key={s.title} className="flex gap-4 border-b border-border px-5 py-4 last:border-0">
                   <span className="font-mono text-sm font-bold text-primary">0{i + 1}</span>
@@ -242,7 +242,7 @@ export default function HackArenaRules() {
             <h3 className="pt-2 font-heading text-xl font-semibold">Coordinator roles</h3>
             <div className="grid gap-4 md:grid-cols-2">
               {R.roles.map((r) => (
-                <div key={r.label} className="rounded-2xl border border-border bg-card p-6">
+                <div key={r.label} className="border-t border-border pt-5">
                   <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{r.label}</div>
                   <div className="mt-1.5"><span className="font-heading text-2xl font-bold">{r.title}</span></div>
                   <ul className="mt-4 space-y-2.5">
@@ -259,12 +259,12 @@ export default function HackArenaRules() {
             <RuleTable head={['rule', 'detail']} rows={R.participation} />
             <h3 className="pt-2 font-heading text-xl font-semibold">Theme</h3>
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="border-t border-border pt-5">
                 <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">main theme</div>
                 <div className="mt-1.5"><span className="font-heading text-2xl font-bold">{R.theme.main.title}</span></div>
                 <p className="mt-2 text-sm text-foreground/85 leading-relaxed">{R.theme.main.body}</p>
               </div>
-              <div className="rounded-2xl border-2 border-dashed border-border p-6">
+              <div className="border-t border-dashed border-border pt-5">
                 <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">sponsored tracks</div>
                 <div className="mt-1.5"><span className="font-heading text-2xl font-bold">{R.theme.tracks.title}</span></div>
                 <p className="mt-2 text-sm text-foreground/85 leading-relaxed">{R.theme.tracks.body}</p>
@@ -278,7 +278,7 @@ export default function HackArenaRules() {
 
           <Chapter id="shortlisting" n="05" kicker="shortlisting" title={<>20% of checked-in teams, <span className="text-primary">up to 20</span></>}>
             <p className="text-[17px] text-foreground/85 leading-relaxed">{R.shortlistIntro}</p>
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="border-y border-border">
               <div className="font-mono grid grid-cols-[1.1fr_0.9fr_1.4fr] items-center gap-4 border-b-2 border-foreground/80 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 <span>Checked-in teams</span>
                 <span className="text-center">Shortlisted</span>
@@ -308,7 +308,7 @@ export default function HackArenaRules() {
           <Chapter id="finale" n="07" kicker="grand finale" title={<>36 hours <span className="text-primary">in Bangalore</span></>}>
             <div className="grid gap-3 sm:grid-cols-3">
               {R.finale.map((f, i) => (
-                <div key={f.big} className={`rounded-2xl border p-5 ${i === 0 ? 'border-primary/40 bg-primary/10' : 'border-border bg-card'}`}>
+                <div key={f.big} className={`border-t-2 pt-4 ${i === 0 ? 'border-primary' : 'border-border'}`}>
                   <span className={`font-heading text-4xl font-semibold ${i === 0 ? 'text-primary' : ''}`}>{f.big}</span>
                   <div className="mt-1 text-sm text-muted-foreground">{f.small}</div>
                 </div>
@@ -339,7 +339,7 @@ export default function HackArenaRules() {
             <Checklist />
           </Chapter>
 
-          <div className="mt-14 rounded-2xl border border-border bg-card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
+          <div className="mt-14 border-t border-border pt-5 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
             <div>
               <h2 className="font-heading text-2xl font-semibold">Questions about the rules?</h2>
               <p className="mt-1 text-sm text-muted-foreground">Write to <a href={`mailto:${HA.contactEmail}`} className="text-primary hover:underline">{HA.contactEmail}</a>.</p>

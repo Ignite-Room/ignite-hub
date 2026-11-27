@@ -14,14 +14,14 @@ import { EMAIL_RE, Honeypot, MultiChoice, PHONE_RE, TextArea, TextField, normPho
 
 function LogoGrid({ items, big = false }: { items: Sponsor[]; big?: boolean }) {
   return (
-    <div className={`grid gap-3 ${big ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>
+    <div className="flex flex-wrap items-center gap-x-12 gap-y-8">
       {items.map((s) => {
         const inner = s.logoUrl ? (
-          <SponsorLogo src={s.logoUrl} alt={s.name} className={`${big ? 'max-h-16' : 'max-h-11'} w-auto max-w-[78%]`} />
+          <SponsorLogo src={s.logoUrl} alt={s.name} className={`${big ? 'h-14' : 'h-9'} w-auto max-w-[200px]`} />
         ) : (
-          <span className="font-heading font-bold text-foreground">{s.name}</span>
+          <span className="font-heading text-lg font-semibold text-foreground">{s.name}</span>
         );
-        const cls = `flex items-center justify-center rounded-2xl ha-card ${big ? 'h-32' : 'h-24'} px-4 transition-all hover:-translate-y-0.5 hover:border-primary/40`;
+        const cls = 'flex items-center opacity-80 transition-opacity hover:opacity-100';
         return s.website ? (
           <a key={s.name} href={s.website} target="_blank" rel="noopener noreferrer" className={cls} title={s.name}>{inner}</a>
         ) : (
@@ -77,7 +77,7 @@ function PartnerForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative rounded-2xl ha-card p-6 md:p-8 grid gap-5 md:grid-cols-2">
+    <form onSubmit={submit} noValidate className="relative grid gap-5 border-t border-border pt-8 md:grid-cols-2">
       <Honeypot value={hp} onChange={setHp} />
       <TextField label="Company name" required value={f.company} onChange={set('company')} error={errors.company} autoComplete="organization" maxLength={120} />
       <TextField label="Contact name" required value={f.name} onChange={set('name')} error={errors.name} autoComplete="name" maxLength={100} />
@@ -116,11 +116,11 @@ export function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
   const anyCurrent = title.length + tracks.length + partners.length > 0;
 
   const cta = (
-    <RevealOnScroll className="relative overflow-hidden rounded-3xl ha-card bg-primary/[0.04] p-8 md:p-10">
-      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] items-center">
+    <RevealOnScroll className="border-t border-border pt-12">
+      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] items-end">
         <div>
-          <Handshake className="h-8 w-8 text-primary" />
-          <h3 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Partner with HackArena 2027</h3>
+          <Handshake className="h-6 w-6 text-primary" strokeWidth={1.75} />
+          <h3 className="mt-5 font-heading text-2xl md:text-3xl font-semibold tracking-tight">Partner with HackArena 2027</h3>
           <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">
             Put your brand in front of student builders across {HA.campusTarget} campuses in India, three stages and a {HA.finaleHours}-hour Grand Finale in {HA.finaleCity}.
             Title, track, finale and campus-round partnerships are open.
@@ -135,25 +135,25 @@ export function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
 
   return (
     <Section id="sponsors">
-      <SectionHeading n="07" eyebrow="Sponsors & partners" title={anyCurrent ? 'Backed by.' : <>Build this with <span className="text-primary">us.</span></>} />
+      <SectionHeading eyebrow="Sponsors & partners" title={anyCurrent ? 'Backed by.' : <>Build this with <span className="text-primary">us.</span></>} />
 
       {anyCurrent && (
         <div className="space-y-12 mb-14">
           {title.length > 0 && (
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">Presented by</div>
+              <div className="mb-5 text-sm text-muted-foreground">Presented by</div>
               <LogoGrid items={title} big />
             </div>
           )}
           {tracks.length > 0 && (
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">Track sponsors</div>
+              <div className="mb-5 text-sm text-muted-foreground">Track sponsors</div>
               <LogoGrid items={tracks} />
             </div>
           )}
           {partners.length > 0 && (
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">Powered by</div>
+              <div className="mb-5 text-sm text-muted-foreground">Powered by</div>
               <LogoGrid items={partners} />
             </div>
           )}
@@ -172,7 +172,7 @@ export function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
 
       {past.length > 0 && (
         <div className="mt-14">
-          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">HackArena 2.0 partners</div>
+          <div className="mb-5 text-sm text-muted-foreground">HackArena 2.0 partners</div>
           <LogoGrid items={past} />
         </div>
       )}
@@ -189,26 +189,26 @@ export function Faq() {
     <Section id="faq" band>
       <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
         <div>
-          <SectionHeading n="08" eyebrow="FAQ" title="Questions, answered." lead={<>Still stuck? Write to <a href={`mailto:${HA.contactEmail}`} className="text-primary hover:underline">{HA.contactEmail}</a>.</>} />
+          <SectionHeading eyebrow="FAQ" title={<>Questions, <span className="text-primary">answered.</span></>} lead={<>Still stuck? Write to <a href={`mailto:${HA.contactEmail}`} className="text-primary hover:underline">{HA.contactEmail}</a>.</>} />
         </div>
         <div>
-          <div role="tablist" aria-label="FAQ audience" className="inline-flex rounded-full border border-border bg-background/60 p-1 mb-6">
+          <div role="tablist" aria-label="FAQ audience" className="mb-2 flex gap-6 border-b border-border">
             {(['students', 'colleges'] as const).map((t) => (
               <button
                 key={t}
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors ${tab === t ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
               >
                 For {t}
               </button>
             ))}
           </div>
-          <Accordion type="single" collapsible key={tab} className="rounded-2xl border border-border/80 bg-background/50 divide-y divide-border/70">
+          <Accordion type="single" collapsible key={tab} className="divide-y divide-border">
             {items.map((f, i) => (
-              <AccordionItem key={f.q} value={`q${i}`} className="border-b-0 px-5">
-                <AccordionTrigger className="text-left font-heading text-base font-bold hover:no-underline hover:text-primary">{f.q}</AccordionTrigger>
+              <AccordionItem key={f.q} value={`q${i}`} className="border-b-0">
+                <AccordionTrigger className="py-5 text-left font-heading text-base font-medium hover:no-underline hover:text-primary data-[state=open]:text-primary">{f.q}</AccordionTrigger>
                 <AccordionContent className="text-muted-foreground leading-relaxed text-[15px]">{f.a}</AccordionContent>
               </AccordionItem>
             ))}

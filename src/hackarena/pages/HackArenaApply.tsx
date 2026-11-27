@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Building2, CalendarDays, Check, CheckCircle2, ClipboardList, FlaskConical, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FlaskConical, Loader2, Lock } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useSEO } from '@/hooks/use-seo';
 import HALayout from '../components/HALayout';
@@ -57,14 +57,12 @@ function validate(f: Form, c: { rules: boolean; offline: boolean; reporting: boo
 
 function Block({ n, title, sub, children }: { n: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <fieldset className="ha-card rounded-2xl p-5 sm:p-7">
+    <fieldset className="grid gap-6 border-t border-border py-10 md:grid-cols-[260px_1fr] md:gap-12">
       <legend className="sr-only">{title}</legend>
-      <div className="mb-6 flex items-start gap-4 border-b border-border/70 pb-5">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-semibold text-primary">{n}</span>
-        <div>
-          <h2 className="font-heading text-lg font-semibold">{title}</h2>
-          {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
-        </div>
+      <div>
+        <div className="font-mono text-sm text-primary">{n}</div>
+        <h2 className="mt-2 font-heading text-lg font-semibold">{title}</h2>
+        {sub && <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{sub}</p>}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">{children}</div>
     </fieldset>
@@ -80,11 +78,11 @@ const NEXT_STEPS = [
 
 function NextSteps() {
   return (
-    <ol className="space-y-4">
-      {NEXT_STEPS.map((s, i) => (
-        <li key={s} className="flex gap-3 text-sm leading-relaxed">
-          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-[11px] font-bold text-primary">{i + 1}</span>
-          <span className="text-foreground/85">{s}</span>
+    <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {NEXT_STEPS.map((step, i) => (
+        <li key={step} className="border-t border-border pt-5">
+          <div className="font-mono text-sm text-primary">{String(i + 1).padStart(2, '0')}</div>
+          <p className="mt-2 text-[15px] text-foreground/85 leading-relaxed">{step}</p>
         </li>
       ))}
     </ol>
@@ -136,7 +134,7 @@ function ApplicationForm({ preview }: { preview: boolean }) {
 
   if (state === 'done') {
     return (
-      <div className="rounded-3xl border border-primary/40 bg-primary/5 p-8 md:p-12">
+      <div className="border-t border-border py-12">
         <CheckCircle2 className="h-12 w-12 text-primary" />
         <h2 className="mt-6 font-heading text-3xl md:text-4xl font-semibold">Application received.</h2>
         <p className="mt-3 text-muted-foreground max-w-xl leading-relaxed">
@@ -153,10 +151,10 @@ function ApplicationForm({ preview }: { preview: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative space-y-6">
+    <form onSubmit={submit} noValidate className="relative">
       <Honeypot value={hp} onChange={setHp} />
 
-      <Block n="01" title="College">
+      <Block n="01" title="College" sub="Name, location, website, type and the approximate number of tech students.">
         <TextField className="sm:col-span-2" label="College name" required value={f.collegeName} onChange={set('collegeName')} error={errors.collegeName} maxLength={160} autoComplete="organization" />
         <TextField label="City" required value={f.city} onChange={set('city')} error={errors.city} maxLength={80} autoComplete="address-level2" />
         <SelectField label="State / UT" required options={INDIAN_STATES} value={f.state} onChange={set('state')} error={errors.state} />
@@ -167,7 +165,7 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         </div>
       </Block>
 
-      <Block n="02" title="Faculty SPOC" sub="The faculty member who owns the campus round.">
+      <Block n="02" title="Faculty SPOC" sub="The Dean, Faculty Coordinator or HOD who owns the campus round. Use an official college email.">
         <TextField label="Full name" required value={f.spocName} onChange={set('spocName')} error={errors.spocName} maxLength={100} />
         <TextField label="Department" required value={f.spocDepartment} onChange={set('spocDepartment')} error={errors.spocDepartment} maxLength={120} />
         <div className="sm:col-span-2">
@@ -177,7 +175,7 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         <TextField label="Phone" required type="tel" inputMode="tel" value={f.spocPhone} onChange={set('spocPhone')} error={errors.spocPhone} placeholder="10-digit mobile" maxLength={16} />
       </Block>
 
-      <Block n="03" title="Student Coordinator" sub="The student who runs the round with the SPOC.">
+      <Block n="03" title="Student Coordinator" sub="The student who runs the round and the college’s Nymble page with the SPOC.">
         <TextField label="Full name" required value={f.studentName} onChange={set('studentName')} error={errors.studentName} maxLength={100} />
         <TextField label="Branch" required value={f.studentBranch} onChange={set('studentBranch')} error={errors.studentBranch} placeholder="e.g. Computer Science" maxLength={120} />
         <div className="sm:col-span-2">
@@ -195,19 +193,20 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         <TextField label="Venue" required value={f.venue} onChange={set('venue')} error={errors.venue} placeholder="e.g. Main auditorium" maxLength={160} />
       </Block>
 
-      <Block n="05" title="College sponsor">
+      <Block n="05" title="College sponsor" sub="Any college sponsor needs Ignite Room approval.">
         <div className="sm:col-span-2">
           <Choice name="bringingSponsor" label="Do you plan to bring a sponsor for your campus round?" required options={['Yes', 'No']} value={f.bringingSponsor} onChange={pick('bringingSponsor')} error={errors.bringingSponsor} />
-          <p className="mt-2 text-xs text-muted-foreground">Any college sponsor needs Ignite Room approval.</p>
         </div>
       </Block>
 
-      <fieldset className="rounded-2xl ha-card p-5 sm:p-7 space-y-3">
+      <fieldset className="grid gap-6 border-t border-border py-10 md:grid-cols-[260px_1fr] md:gap-12">
         <legend className="sr-only">Consent</legend>
-        <div className="flex items-start gap-4 mb-3">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">06</span>
-          <h2 className="font-heading text-xl font-bold pt-1">Consent</h2>
+        <div>
+          <div className="font-mono text-sm text-primary">06</div>
+          <h2 className="mt-2 font-heading text-lg font-semibold">Confirm</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">All three are required to apply.</p>
         </div>
+        <div className="space-y-4">
         <Consent checked={consent.rules} onChange={(v) => setConsent((c) => ({ ...c, rules: v }))} error={errors.consentRules}>
           We have read the <Link to={`${HA_BASE}/rules`} target="_blank" className="text-primary underline">Campus Round Rule Book</Link>.
         </Consent>
@@ -218,10 +217,11 @@ function ApplicationForm({ preview }: { preview: boolean }) {
           We will share recap reels, an event report and the feedback form within 2 days of the round.
         </Consent>
         {(errors.consentRules || errors.consentOffline || errors.consentReporting) && <p className="text-xs text-destructive">Please confirm all three to apply.</p>}
+        </div>
       </fieldset>
 
       {state === 'error' && (
-        <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm">
+        <div role="alert" className="mb-6 rounded-xl bg-destructive/10 p-4 text-sm md:ml-[308px]">
           {errMsg === 'not-connected' ? (
             <>Online applications aren&apos;t connected yet. Please email your details to <a className="underline" href={`mailto:${HA.contactEmail}?subject=HackArena 2027 college application`}>{HA.contactEmail}</a>.</>
           ) : (
@@ -230,11 +230,11 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+      <div className="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center md:pl-[308px]">
         <button
           type="submit"
           disabled={state === 'sending'}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors shadow-[0_0_40px_-8px_hsl(var(--primary)/0.8)]"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {state === 'sending' && <Loader2 className="h-4 w-4 animate-spin" />}
           {state === 'sending' ? 'Submitting…' : 'Submit application'}
@@ -242,52 +242,6 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         <p className="text-xs text-muted-foreground">By applying you agree to our <Link to="/privacy-policy" className="underline">Privacy Policy</Link>.</p>
       </div>
     </form>
-  );
-}
-
-const NEEDS = [
-  { n: '01', icon: Building2, title: 'College', items: ['College name, city & state', 'Website (optional)', 'Govt / Private / Deemed', 'Approx. number of tech students'] },
-  { n: '02', icon: GraduationCap, title: 'Faculty SPOC', items: ['Name & department', 'Dean, Faculty Coordinator or HOD', 'Official college email', 'Phone number'] },
-  { n: '03', icon: UserRound, title: 'Student Coordinator', items: ['Name, year & branch', 'Email & phone', 'LinkedIn (optional)'] },
-  { n: '04', icon: CalendarDays, title: 'Round plan', items: ['Preferred date (+ a backup)', 'Between 10 Feb – 25 Apr 2027', 'Expected teams (min. 20)', 'Venue on campus'] },
-] as const;
-
-/** "Before you start": the four parts of the form, in the same order as the form. */
-function WhatYoullNeed() {
-  return (
-    <div className="ha-card mb-8 overflow-hidden rounded-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><ClipboardList className="h-[18px] w-[18px]" /></span>
-          <div>
-            <h2 className="font-heading text-base font-semibold">Before you start</h2>
-            <p className="text-sm text-muted-foreground">Keep these ready. The form has the same four parts.</p>
-          </div>
-        </div>
-        <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">About 5 minutes</span>
-      </div>
-      <div className="grid divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0">
-        {NEEDS.map((n, i) => (
-          <div key={n.n} className={`p-5 sm:p-6 ${i % 2 === 1 ? 'sm:border-l sm:border-border/70' : ''} ${i >= 2 ? 'sm:border-t sm:border-border/70' : ''}`}>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-primary"><n.icon className="h-4 w-4" /></span>
-              <div>
-                <div className="font-mono text-[10px] text-muted-foreground">Step {n.n}</div>
-                <h3 className="font-heading text-sm font-semibold leading-tight">{n.title}</h3>
-              </div>
-            </div>
-            <ul className="mt-4 space-y-2">
-              {n.items.map((it) => (
-                <li key={it} className="flex gap-2 text-[13px] leading-snug text-foreground/85">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.5} />
-                  {it}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -307,7 +261,7 @@ export default function HackArenaApply() {
     <HALayout>
       <section className="relative overflow-hidden pt-28 pb-10 md:pt-36 md:pb-14">
         <GridGlow soft />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link to={HA_BASE} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> HackArena 2027
           </Link>
@@ -318,63 +272,53 @@ export default function HackArenaApply() {
             A Faculty SPOC (Dean, Faculty Coordinator or HOD) applies together with a Student Coordinator. It takes about 5 minutes.
             Applications are open 25 November 2026 – 5 January 2027.
           </p>
+          <dl className="mt-10 grid grid-cols-2 gap-y-6 border-t border-border pt-6 sm:grid-cols-5">
+            {[
+              ['Format', 'Offline idea pitching'],
+              ['Window', '10 Feb – 25 Apr 2027'],
+              ['Minimum', '20 checked-in teams'],
+              ['Teams', '2–5, same college'],
+              ['Shortlist', '20% (max 20), same day'],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs text-muted-foreground">{k}</dt>
+                <dd className="mt-1 text-sm font-medium text-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+      <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
         {preview && phase !== 'open' && (
-          <div className="mb-6 flex items-start gap-3 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 text-sm text-sky-800 dark:text-sky-200">
+          <div className="mb-6 flex items-start gap-3 rounded-xl bg-sky-500/10 p-4 text-sm text-sky-800 dark:text-sky-200">
             <FlaskConical className="h-5 w-5 shrink-0" />
             <span>Preview mode: the form is open for testing. Submissions are marked <b>TEST</b> in the sheet.</span>
           </div>
         )}
 
-        <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
-          <div>
-            {(phase === 'pre' || formOpen) && <WhatYoullNeed />}
-            {formOpen ? (
-              <ApplicationForm preview={preview && phase !== 'open'} />
-            ) : phase === 'pre' ? (
-              <div className="rounded-3xl ha-card p-7 md:p-10">
-                <Lock className="h-8 w-8 text-primary" />
-                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications open on 25 November 2026.</h2>
-                <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST. Line up the details above so your SPOC and Student Coordinator can apply in one go.</p>
-                <div className="mt-8 max-w-lg"><Countdown target={HA_DATES.applicationsOpen} label="Applications open in" /></div>
-              </div>
-            ) : (
-              <div className="rounded-3xl ha-card p-7 md:p-10">
-                <Lock className="h-8 w-8 text-primary" />
-                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications closed.</h2>
-                <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">College applications closed on 5 January 2027. Find approved campus rounds and register on your college&apos;s page.</p>
-                <div className="mt-8"><PrimaryButton to={`${HA_BASE}#campuses`}>Find your campus</PrimaryButton></div>
-              </div>
-            )}
+        {formOpen ? (
+          <ApplicationForm preview={preview && phase !== 'open'} />
+        ) : phase === 'pre' ? (
+          <div className="border-t border-border py-12">
+            <Lock className="h-6 w-6 text-primary" />
+            <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications open on 25 November 2026.</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST.</p>
+            <div className="mt-8 max-w-lg"><Countdown target={HA_DATES.applicationsOpen} label="Applications open in" /></div>
           </div>
+        ) : (
+          <div className="border-t border-border py-12">
+            <Lock className="h-6 w-6 text-primary" />
+            <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications closed.</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">College applications closed on 5 January 2027. Find approved campus rounds and register on your college&apos;s page.</p>
+            <div className="mt-8"><PrimaryButton to={`${HA_BASE}#campuses`}>Find your campus</PrimaryButton></div>
+          </div>
+        )}
 
-          <aside className="lg:sticky lg:top-24 h-fit space-y-5">
-            <div className="rounded-2xl ha-card p-6">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">After you apply</h2>
-              <div className="mt-5"><NextSteps /></div>
-            </div>
-            <div className="rounded-2xl ha-card p-6 text-sm">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">At a glance</h2>
-              <dl className="mt-4 space-y-3">
-                {[
-                  ['Format', 'Offline idea pitching'],
-                  ['Window', '10 Feb – 25 Apr 2027'],
-                  ['Minimum', '20 checked-in teams'],
-                  ['Teams', '2–5, same college'],
-                  ['Shortlist', '20% (max 20), same day'],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-border/60 pb-2.5 last:border-0 last:pb-0">
-                    <dt className="text-muted-foreground">{k}</dt>
-                    <dd className="text-right font-medium">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link to={`${HA_BASE}/rules`} className="mt-5 inline-flex text-primary hover:underline">Read the full rule book →</Link>
-            </div>
-          </aside>
+        <div className="mt-20">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">After you apply</h2>
+          <div className="mt-8"><NextSteps /></div>
+          <Link to={`${HA_BASE}/rules`} className="mt-10 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">Read the full rule book →</Link>
         </div>
       </section>
     </HALayout>

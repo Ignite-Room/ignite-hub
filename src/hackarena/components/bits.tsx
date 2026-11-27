@@ -29,7 +29,7 @@ export function Section({
 /** SaaS-style section tag: a small pill with a red dot. */
 export function Eyebrow({ children }: { n?: string; children: ReactNode }) {
   return (
-    <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground">
+    <span className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
       {children}
     </span>
@@ -275,5 +275,28 @@ export function Marquee({ items, reverse = false, className = '', itemClassName 
         ))}
       </div>
     </div>
+  );
+}
+
+// ── Campus row (list layout) ───────────────────────────────────────────────
+
+export function CampusRow({ campus }: { campus: Campus }) {
+  const showRegion = campus.region && !campus.region.toLowerCase().includes(campus.city.toLowerCase());
+  const location = [campus.city, showRegion ? campus.region : null].filter(Boolean).join(' · ') || 'Location TBA';
+  return (
+    <Link
+      to={`${HA_BASE}/campus/${campus.slug}`}
+      className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-4 transition-colors md:grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_170px_16px] md:gap-6"
+    >
+      <LogoTile src={campus.logoUrl} name={campus.college} size="sm" />
+      <div className="min-w-0">
+        <div className="truncate font-medium text-foreground transition-colors group-hover:text-primary">{campus.college}</div>
+        <div className="truncate text-sm text-muted-foreground md:hidden">{formatDate(campus.roundDate)} · {location}</div>
+      </div>
+      <div className="hidden text-sm text-muted-foreground md:block">{formatDate(campus.roundDate)}</div>
+      <div className="hidden truncate text-sm text-muted-foreground md:block">{location}</div>
+      <div className="hidden md:block"><StatusBadge status={campus.status} /></div>
+      <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+    </Link>
   );
 }

@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, CalendarRange, ChevronDown, Flag, LayoutGrid, Tro
 import { track } from '@vercel/analytics';
 import igniteLogo from '@/assets/ignite-logo.png';
 import { HA, HA_BASE, HA_DATES, HAPhase, currentMilestone, todayIST } from '../config';
-import { GhostButton, GridGlow, Marquee, PrimaryButton, SponsorLogo, useNow } from '../components/bits';
+import { GhostButton, GridGlow, PrimaryButton, SponsorLogo, useNow } from '../components/bits';
 import { useSectionNav } from '../components/HALayout';
 import type { Sponsor } from '../api';
 
@@ -76,7 +76,7 @@ function SeasonTimeline() {
   const todayPct = pct(todayIST());
   const showToday = todayPct > 0 && todayPct < 100;
   return (
-    <div className="rounded-xl border border-border bg-background/60 p-4">
+    <div className="p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-medium text-foreground">Season timeline</span>
         <span className="text-[11px] text-muted-foreground">Nov 2026 – Jun 2027</span>
@@ -129,7 +129,7 @@ function ShortlistCalc() {
   const [teams, setTeams] = useState(50);
   const shortlisted = Math.min(20, Math.round(teams * 0.2));
   return (
-    <div className="rounded-xl border border-border bg-background/60 p-4">
+    <div className="p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-medium text-foreground">Shortlist calculator</span>
         <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">Valid round</span>
@@ -203,16 +203,16 @@ function ControlPanel({ phase }: { phase: HAPhase }) {
               </div>
             ))}
           </nav>
-          <div className="mt-8 rounded-lg border border-dashed border-border p-3">
+          <div className="mt-8 border-t border-border pt-4">
             <div className="text-[11px] font-medium text-foreground">Campus Edition</div>
             <div className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Idea pitch → 5-day prototype → 36-hour finale.</div>
           </div>
         </aside>
 
         {/* Main */}
-        <div className="space-y-3 p-3 sm:p-4 text-left">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-background/60 p-4">
+        <div className="text-left">
+          <div className="grid divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-4 sm:p-5">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-primary">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
@@ -222,18 +222,18 @@ function ControlPanel({ phase }: { phase: HAPhase }) {
               </div>
               <div className="mt-2.5">{milestone ? <MiniCountdown target={milestone.target} /> : <span className="text-lg font-semibold">See you next season</span>}</div>
             </div>
-            <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-primary/[0.06] p-4">
+            <div className="relative overflow-hidden p-4 sm:p-5">
               <div className="text-[11px] font-medium text-muted-foreground">Cash prize pool</div>
               <div className="mt-2 text-[1.75rem] font-semibold leading-none tracking-tight text-primary">{HA.prizePool}</div>
               <Trophy aria-hidden className="absolute -bottom-3 -right-2 h-16 w-16 text-primary/10" />
             </div>
-            <div className="rounded-xl border border-border bg-background/60 p-4">
+            <div className="p-4 sm:p-5">
               <div className="text-[11px] font-medium text-muted-foreground">Grand Finale</div>
               <div className="mt-2 text-[1.35rem] font-semibold leading-none tracking-tight text-foreground">{HA.finaleHours} hours</div>
               <div className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground"><Flag className="h-3 w-3" /> {HA.finaleCity} · 19–20 June</div>
             </div>
           </div>
-          <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid divide-y divide-border lg:grid-cols-[1.6fr_1fr] lg:divide-x lg:divide-y-0">
             <SeasonTimeline />
             <ShortlistCalc />
           </div>
@@ -312,67 +312,6 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
         </motion.div>
-      </div>
-    </section>
-  );
-}
-
-// ── Partner logo strip ─────────────────────────────────────────────────────
-
-const PARTNERS = [
-  { name: 'GitHub', logo: 'github.png' },
-  { name: 'Google Developer Groups', logo: 'gdg.png' },
-  { name: 'GeeksforGeeks', logo: 'gfg.png' },
-  { name: 'MLH', logo: 'mlh.png' },
-  { name: 'Devfolio', logo: 'dev.png' },
-  { name: 'Daytona', logo: 'daytona.png' },
-  { name: 'v0 by Vercel', logo: 'v0vercel.png' },
-  { name: 'Physics Wallah', logo: 'pw.png' },
-  { name: 'Trae AI', logo: 'traeai.png' },
-  { name: "Master's Union", logo: 'mastersunion.png' },
-];
-
-/** Logo marquee of partners Ignite Room already lists on the main site. */
-export function LogoStrip() {
-  const row = [...PARTNERS, ...PARTNERS];
-  return (
-    <section aria-label="Ignite Room partners" className="relative py-12">
-      <p className="text-center text-sm text-muted-foreground">Ignite Room events have been backed by teams like</p>
-      <div
-        className="relative mt-8 overflow-hidden"
-        style={{ maskImage: 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)' }}
-      >
-        <div className="ha-marquee-slow flex w-max items-center">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center gap-14 pr-14">
-              {row.map((p, i) => (
-                <img
-                  key={`${k}-${i}`}
-                  src={`/partners/${p.logo}`}
-                  alt={k === 0 && i < PARTNERS.length ? p.name : ''}
-                  loading="lazy"
-                  className="h-8 w-auto max-w-[120px] object-contain brightness-0 opacity-50 transition-opacity hover:opacity-90 dark:invert"
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Two crossing marquee bands. */
-export function HypeBand() {
-  const a = ['idea → prototype → bangalore', '36 hours', '₹1.5 lakh cash', 'open innovation', '50 campuses', 'teams of 2–5', 'no prototype needed (yet)'];
-  const b = ['campus edition', 'apply 25 nov – 5 jan', 'rounds 10 feb – 25 apr', 'finale 19–20 june', 'hackarena 2027'];
-  return (
-    <section aria-hidden className="relative h-[130px] sm:h-[150px] overflow-hidden">
-      <div className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 rotate-[2deg] bg-foreground py-2.5">
-        <Marquee reverse items={b} itemClassName="font-mono text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-background" />
-      </div>
-      <div className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 -rotate-[2deg] bg-primary py-3">
-        <Marquee items={a} itemClassName="font-heading text-lg sm:text-2xl font-semibold lowercase tracking-tight text-primary-foreground" />
       </div>
     </section>
   );
