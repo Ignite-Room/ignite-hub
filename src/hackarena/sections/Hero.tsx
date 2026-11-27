@@ -1,19 +1,19 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, Trophy } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { HA, HA_BASE, HAPhase, currentMilestone } from '../config';
 import { GhostButton, GridGlow, Marquee, PrimaryButton, SponsorLogo, useNow } from '../components/bits';
 import { useSectionNav } from '../components/HALayout';
 import type { Sponsor } from '../api';
 
-/** Top pill: a short status tag + one line of context (like the main Ignite Room hero). */
+/** Top pill: a short status tag + the event name and what's happening now. */
 const PHASE_PILL: Record<HAPhase, { tag: string; text: string }> = {
-  pre: { tag: 'Soon', text: 'College applications open 25 Nov 2026' },
-  open: { tag: 'Open', text: 'College applications · 25 Nov – 5 Jan' },
-  closed: { tag: 'Next', text: 'Campus rounds start 10 Feb 2027' },
-  rounds: { tag: 'Live', text: 'Campus rounds across India · 10 Feb – 25 Apr' },
-  finale: { tag: 'Live', text: 'Grand Finale · 19–20 June · Bangalore' },
-  done: { tag: 'Done', text: 'Thank you for a great season' },
+  pre: { tag: 'Soon', text: 'HackArena 2027 · Applications open 25 Nov' },
+  open: { tag: 'Open', text: 'HackArena 2027 · College applications till 5 Jan' },
+  closed: { tag: 'Next', text: 'HackArena 2027 · Campus rounds from 10 Feb' },
+  rounds: { tag: 'Live', text: 'HackArena 2027 · Campus rounds are on' },
+  finale: { tag: 'Live', text: 'HackArena 2027 · Grand Finale in Bangalore' },
+  done: { tag: '2027', text: 'HackArena 2027 · Thank you for a great season' },
 };
 
 const rise = (delay: number) => ({
@@ -26,36 +26,24 @@ function pad(n: number) {
   return String(Math.max(0, n)).padStart(2, '0');
 }
 
-/** Compact, centred countdown: one card, four segments. */
-function CompactTimer({ target, label }: { target: Date; label: string }) {
+/** Inline countdown: 39d 23h 26m 04s. */
+function InlineTimer({ target }: { target: Date }) {
   const now = useNow();
   const s = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
   const cells: [string, string][] = [
-    [pad(Math.floor(s / 86400)), 'days'],
-    [pad(Math.floor((s % 86400) / 3600)), 'hrs'],
-    [pad(Math.floor((s % 3600) / 60)), 'min'],
-    [pad(s % 60), 'sec'],
+    [pad(Math.floor(s / 86400)), 'd'],
+    [pad(Math.floor((s % 86400) / 3600)), 'h'],
+    [pad(Math.floor((s % 3600) / 60)), 'm'],
+    [pad(s % 60), 's'],
   ];
   return (
-    <div className="mx-auto w-full max-w-[420px] rounded-2xl border border-primary/30 bg-card/70 px-5 py-4 backdrop-blur-xl shadow-[0_20px_60px_-30px_hsl(var(--primary)/0.6)]">
-      <div className="flex items-center justify-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-primary">
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+    <div className="flex items-baseline justify-center gap-2.5 sm:justify-start" role="timer" aria-live="off">
+      {cells.map(([v, u]) => (
+        <span key={u} className="flex items-baseline gap-0.5">
+          <span className="font-heading text-[1.65rem] font-extrabold leading-none tabular-nums text-foreground">{v}</span>
+          <span className="text-sm font-semibold text-muted-foreground">{u}</span>
         </span>
-        {label}
-      </div>
-      <div className="mt-3 flex items-start justify-center gap-1.5 sm:gap-2.5" role="timer" aria-live="off">
-        {cells.map(([v, l], i) => (
-          <div key={l} className="flex items-start gap-1.5 sm:gap-2.5">
-            <div className="w-14 sm:w-16 text-center">
-              <div className="rounded-xl border border-primary/25 bg-primary/[0.08] py-1.5 font-heading text-2xl sm:text-3xl font-extrabold tabular-nums text-gradient">{v}</div>
-              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{l}</div>
-            </div>
-            {i < cells.length - 1 && <span className="pt-2 font-heading text-xl font-bold text-primary/50">:</span>}
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
   );
 }
@@ -67,7 +55,7 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
   const pill = PHASE_PILL[phase];
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-14 md:pt-32 md:pb-16">
+    <section id="top" className="relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-20">
       <GridGlow />
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
         {/* Pill line */}
@@ -79,26 +67,24 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
           <span className="truncate">{pill.text}</span>
         </motion.div>
 
-        {/* Title */}
-        <motion.h1 {...rise(0.08)} className="mt-6 font-heading font-extrabold leading-[0.9] tracking-[-0.045em]">
-          <span className="sr-only">{HA.name} · {HA.edition}</span>
-          <span aria-hidden className="block text-[3.6rem] sm:text-8xl lg:text-[7.25rem] text-foreground">HackArena</span>
-          <span aria-hidden className="mt-1 block text-[2.4rem] sm:text-6xl lg:text-[4.5rem]">
-            <span className="text-foreground">2027</span> <span className="text-gradient">Edition</span>
-          </span>
+        {/* Tagline */}
+        <motion.h1
+          {...rise(0.08)}
+          className="mt-7 font-heading text-[2.9rem] sm:text-7xl lg:text-[5.5rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-foreground"
+        >
+          <span className="sr-only">{HA.name}: </span>
+          Your campus is the{' '}
+          <br className="hidden sm:block" />
+          <em className="font-serif italic font-normal text-gradient pr-2">starting line.</em>
         </motion.h1>
 
-        <motion.p {...rise(0.16)} className="mt-4 font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
-          Campus Edition · by Ignite Room
-        </motion.p>
-
-        <motion.p {...rise(0.22)} className="mt-5 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-          A national hackathon that starts on your campus. Colleges across India host an idea-pitching round, shortlisted teams
-          build a prototype, and the best meet for {HA.finaleHours} hours in {HA.finaleCity}.
+        <motion.p {...rise(0.18)} className="mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
+          HackArena 2027 is Ignite Room&apos;s national campus hackathon. Pitch your idea at your college, build a prototype in
+          five days, and compete at a {HA.finaleHours}-hour Grand Finale in {HA.finaleCity}.
         </motion.p>
 
         {/* CTAs */}
-        <motion.div {...rise(0.3)} className="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+        <motion.div {...rise(0.26)} className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
           {applyFirst ? (
             <>
               <PrimaryButton to={`${HA_BASE}/apply`} onClick={() => track('ha_apply_click', { where: 'hero' })}>Apply as a college</PrimaryButton>
@@ -112,38 +98,37 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
           )}
         </motion.div>
 
-        {/* Prize highlight */}
-        <motion.div {...rise(0.4)} className="relative mt-10 w-full max-w-[540px]">
-          <div aria-hidden className="absolute inset-x-10 -inset-y-3 rounded-full bg-primary/25 blur-3xl" />
-          <div className="relative flex flex-col items-center gap-4 rounded-3xl border border-primary/40 bg-card/80 px-6 py-4 backdrop-blur-xl shadow-[0_24px_70px_-28px_hsl(var(--primary)/0.7)] sm:flex-row sm:gap-6 sm:px-7">
-            <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-[hsl(15_95%_55%)] text-primary-foreground shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.9)]">
-              <Trophy className="h-7 w-7" />
-            </span>
-            <div className="text-center sm:text-left">
-              <div className="whitespace-nowrap font-heading text-[2.6rem] sm:text-5xl font-extrabold leading-none tracking-tight text-gradient">₹1.5 Lakh</div>
-              <div className="mt-1.5 text-sm font-semibold text-foreground">Cash prize pool</div>
+        {/* Key facts bar: prize · finale · countdown */}
+        <motion.div {...rise(0.36)} className="mt-14 w-full max-w-3xl">
+          <div className="grid divide-y divide-border/80 overflow-hidden rounded-2xl border border-border/80 bg-card/70 text-center shadow-[0_24px_60px_-36px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:grid-cols-[1.05fr_0.95fr_1.3fr] sm:divide-x sm:divide-y-0 sm:text-left">
+            <div className="relative px-6 py-5">
+              <span aria-hidden className="absolute inset-x-6 top-0 h-[2px] rounded-b bg-gradient-to-r from-primary to-[hsl(15_95%_55%)]" />
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Cash prize pool</div>
+              <div className="mt-1.5 font-heading text-[2.1rem] font-extrabold leading-none tracking-tight text-gradient">{HA.prizePool}</div>
             </div>
-            <div className="hidden h-14 w-px bg-border sm:block" />
-            <div className="text-center sm:ml-auto sm:text-left">
-              <div className="font-heading text-2xl font-extrabold text-foreground">{HA.finaleHours}H</div>
-              <div className="whitespace-nowrap text-xs text-muted-foreground">Grand Finale · {HA.finaleCity}</div>
-              <div className="whitespace-nowrap text-xs text-muted-foreground">19–20 June 2027</div>
+            <div className="px-6 py-5">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Grand Finale</div>
+              <div className="mt-1.5 font-heading text-[1.65rem] font-extrabold leading-none text-foreground">{HA.finaleHours} hours</div>
+              <div className="mt-1.5 text-xs text-muted-foreground">{HA.finaleCity} · 19–20 June 2027</div>
+            </div>
+            <div className="px-6 py-5">
+              <div className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary sm:justify-start">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+                </span>
+                {milestone ? milestone.label : 'HackArena 2027'}
+              </div>
+              <div className="mt-1.5">
+                {milestone ? <InlineTimer target={milestone.target} /> : <span className="font-heading text-lg font-bold">{pill.text}</span>}
+              </div>
             </div>
           </div>
-        </motion.div>
-
-        {/* Compact timer */}
-        <motion.div {...rise(0.5)} className="mt-5 w-full">
-          {milestone ? (
-            <CompactTimer target={milestone.target} label={milestone.label} />
-          ) : (
-            <p className="font-heading text-lg font-bold">{pill.text}</p>
-          )}
           <button
             onClick={() => goTo('dates')}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
           >
-            All key dates <ArrowRight className="h-3.5 w-3.5" />
+            See all key dates <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </motion.div>
 
