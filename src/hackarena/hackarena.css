@@ -1,4 +1,51 @@
-/* HackArena 2027: running marquee bands. */
+/* HackArena 2027: SaaS-style type (Geist), Ignite Room red, marquee. */
+
+.ha-root,
+.ha-root h1,
+.ha-root h2,
+.ha-root h3,
+.ha-root h4,
+.ha-root .font-heading,
+.ha-root .font-body {
+  font-family: 'Geist', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ha-root .font-mono {
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ha-root h1,
+.ha-root h2 {
+  letter-spacing: -0.04em;
+}
+.ha-root {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle dot grid used behind graphics */
+.ha-dots {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Fine line grid for hero backgrounds */
+.ha-grid {
+  background-image:
+    linear-gradient(hsl(var(--foreground) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Soft highlight ring for cards */
+.ha-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 0 0 hsl(var(--foreground) / 0.04) inset, 0 20px 50px -40px rgba(0, 0, 0, 0.45);
+}
+.dark .ha-card {
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.035), hsl(0 0% 100% / 0.01));
+  border-color: hsl(0 0% 100% / 0.09);
+  box-shadow: 0 1px 0 0 hsl(0 0% 100% / 0.06) inset, 0 30px 60px -45px rgba(0, 0, 0, 0.9);
+}
 
 @keyframes ha-marquee {
   from { transform: translateX(0); }
@@ -6,7 +53,13 @@
 }
 .ha-marquee { animation: ha-marquee 30s linear infinite; }
 .ha-marquee-rev { animation: ha-marquee 36s linear infinite reverse; }
+.ha-marquee-slow { animation: ha-marquee 45s linear infinite; }
+
+@keyframes ha-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ha-marquee, .ha-marquee-rev { animation: none !important; }
+  .ha-marquee, .ha-marquee-rev, .ha-marquee-slow { animation: none !important; }
 }

@@ -35,7 +35,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <img src={igniteLogo} alt="" className={compact ? 'h-7 w-auto' : 'h-8 w-auto'} />
-      <span className="font-heading font-extrabold text-[17px] leading-none tracking-tight text-foreground">HackArena</span>
+      <span className="font-heading font-semibold text-[17px] leading-none tracking-[-0.03em] text-foreground">HackArena</span>
     </span>
   );
 }
@@ -60,22 +60,25 @@ function HANavbar() {
     : { label: 'Find your campus', onClick: () => goTo('campuses') };
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled || open ? 'bg-background/85 backdrop-blur-xl border-b border-border/70' : 'bg-transparent border-b border-transparent'
-      }`}
-    >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" aria-label="HackArena 2027">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
+      <nav
+        aria-label="HackArena 2027"
+        className={`mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 rounded-full border pl-5 pr-2 transition-all duration-300 ${
+          scrolled || open
+            ? 'border-border bg-background/80 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl'
+            : 'border-border/60 bg-background/40 backdrop-blur-md'
+        }`}
+      >
         <Link to={HA_BASE} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="HackArena 2027 home">
           <Wordmark />
         </Link>
 
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="hidden lg:flex items-center gap-0.5">
           {NAV.map((n) => (
             <button
               key={n.id}
               onClick={() => goTo(n.id)}
-              className="px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-full"
+              className="rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {n.label}
             </button>
@@ -86,13 +89,13 @@ function HANavbar() {
           <ThemeToggle />
           <button
             onClick={cta.onClick}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)]"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
           >
             {cta.label}
             <ArrowUpRight className="h-4 w-4" />
           </button>
           <button
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground"
+            className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -108,7 +111,7 @@ function HANavbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="lg:hidden overflow-hidden border-t border-border/70"
+            className="lg:hidden mx-auto mt-2 max-w-5xl overflow-hidden rounded-3xl border border-border bg-background/95 backdrop-blur-xl"
           >
             <div className="px-4 py-4 flex flex-col">
               {NAV.map((n) => (
@@ -227,7 +230,22 @@ function HAFooter() {
   );
 }
 
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap';
+
+/** Loads Geist / Geist Mono once (also preloaded in hackarena-2027.html). */
+function useHAFonts() {
+  useEffect(() => {
+    if (document.querySelector('link[data-ha-fonts]')) return;
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = FONT_HREF;
+    l.dataset.haFonts = '1';
+    document.head.appendChild(l);
+  }, []);
+}
+
 export default function HALayout({ children }: { children: ReactNode }) {
+  useHAFonts();
   const { hash, pathname } = useLocation();
 
   // Deep links like /hackarena-2027#faq: scroll once the section has mounted.
@@ -245,7 +263,7 @@ export default function HALayout({ children }: { children: ReactNode }) {
   }, [hash, pathname]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-body selection:bg-primary/30 overflow-x-clip">
+    <div className="ha-root min-h-screen bg-background text-foreground selection:bg-primary/25 overflow-x-clip">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-full">
         Skip to content
       </a>

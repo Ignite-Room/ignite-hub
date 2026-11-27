@@ -147,8 +147,8 @@ export interface FaqItem {
   a: string;
 }
 
-// Fee and finale travel/stay are still "to confirm" in the brief, so they are
-// left out until decided rather than answered with a guess.
+// Travel and stay confirmed by the Ignite Room team (Nov 2026). Registration fee
+// is still unconfirmed, so it is not answered here.
 export const FAQ_STUDENTS: FaqItem[] = [
   {
     q: 'What is HackArena – 2027 Edition?',
@@ -182,6 +182,14 @@ export const FAQ_STUDENTS: FaqItem[] = [
   {
     q: 'When and where is the Grand Finale?',
     a: "19–20 June 2027 in Bangalore. It's a 36-hour hackathon with a ₹1.5 Lakh cash prize pool.",
+  },
+  {
+    q: 'Is travel to Bangalore covered for finalists?',
+    a: 'No. Travel to Bangalore is not sponsored, so finalist teams arrange their own travel.',
+  },
+  {
+    q: 'Is accommodation provided at the Grand Finale?',
+    a: 'Yes. Accommodation is provided for finalist teams on the dates of the Grand Finale (19–20 June 2027).',
   },
   { q: 'Will I get a certificate?', a: 'Yes, certificates will be given.' },
 ];

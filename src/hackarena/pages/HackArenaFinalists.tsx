@@ -25,8 +25,8 @@ export default function HackArenaFinalists() {
           <Link to={`${HA_BASE}#finale`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> Grand Finale
           </Link>
-          <h1 className="mt-5 font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.02] tracking-tight">
-            Heading to <span className="text-gradient">Bangalore.</span>
+          <h1 className="mt-5 font-heading text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.02] tracking-tight">
+            Heading to <span className="text-primary">Bangalore.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-muted-foreground text-base md:text-lg">The teams selected for the 36-hour Grand Finale, 19–20 June 2027.</p>
 
@@ -42,7 +42,7 @@ export default function HackArenaFinalists() {
           ) : (
             <ol className="mt-10 grid gap-3 sm:grid-cols-2">
               {finalists.map((f, i) => (
-                <li key={`${f.team}-${i}`} className="flex items-center gap-4 rounded-2xl border border-border/80 bg-card/50 p-5">
+                <li key={`${f.team}-${i}`} className="flex items-center gap-4 rounded-2xl ha-card p-5">
                   <span className="font-mono text-sm text-primary">{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <div className="font-heading text-lg font-bold">{f.team}</div>

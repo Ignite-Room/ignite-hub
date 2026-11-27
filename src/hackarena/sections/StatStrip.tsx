@@ -13,28 +13,29 @@ export default function StatStrip({ stats }: { stats?: HAData['stats'] }) {
 
   const items = [
     approved > 0
-      ? { value: String(approved), label: approved === 1 ? 'college approved' : 'colleges approved', sub: live > 0 ? `${live} campus round${live === 1 ? '' : 's'} live` : `of ${HA.campusTarget} campuses` }
-      : { value: String(HA.campusTarget), label: 'campuses across India', sub: 'Applications 25 Nov – 5 Jan' },
-    { value: '3', label: 'stages', sub: 'Campus · Prototype · Finale' },
+      ? { value: String(approved), label: approved === 1 ? 'College approved' : 'Colleges approved', sub: live > 0 ? `${live} campus round${live === 1 ? '' : 's'} live` : `of ${HA.campusTarget} campuses` }
+      : { value: String(HA.campusTarget), label: 'Campuses across India', sub: 'Applications 25 Nov – 5 Jan' },
+    { value: '3', label: 'Stages', sub: 'Campus · Prototype · Finale' },
     { value: `${HA.finaleHours}h`, label: 'Grand Finale', sub: `${HA.finaleCity} · 19–20 June 2027` },
-    { value: HA.prizePool, label: 'cash prize pool', sub: 'At the Grand Finale' },
+    { value: HA.prizePool, label: 'Cash prize pool', sub: 'At the Grand Finale', accent: true },
   ];
 
   return (
-    <section aria-label="HackArena 2027 at a glance" className="relative border-y border-border/70 bg-secondary/40">
-      <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4">
-        {items.map((s, i) => (
-          <RevealOnScroll
-            key={s.label}
-            delay={i * 0.06}
-            className={`group relative px-4 sm:px-8 py-8 md:py-10 border-border/70 transition-colors hover:bg-primary/[0.04] ${i % 2 === 1 ? 'border-l' : ''} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
-          >
-            <span aria-hidden className="absolute left-4 sm:left-8 top-0 h-[3px] w-10 rounded-b-full bg-gradient-to-r from-primary to-[hsl(15_95%_55%)] transition-all duration-300 group-hover:w-16" />
-            <div className="font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight tabular-nums text-gradient">{s.value}</div>
-            <div className="mt-2 text-base sm:text-lg font-bold text-foreground">{s.label}</div>
-            <div className="mt-1 text-xs text-muted-foreground">{s.sub}</div>
-          </RevealOnScroll>
-        ))}
+    <section aria-label="HackArena 2027 at a glance" className="relative">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-border">
+          {items.map((s, i) => (
+            <RevealOnScroll
+              key={s.label}
+              delay={i * 0.06}
+              className={`px-5 sm:px-7 py-7 sm:py-9 bg-card/60 ${i % 2 === 1 ? 'border-l border-border' : ''} ${i >= 2 ? 'border-t lg:border-t-0 border-border' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+            >
+              <div className={`font-heading text-4xl sm:text-5xl font-semibold tracking-[-0.04em] tabular-nums ${s.accent ? 'text-primary' : 'text-foreground'}`}>{s.value}</div>
+              <div className="mt-2 text-sm sm:text-base font-medium text-foreground">{s.label}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">{s.sub}</div>
+            </RevealOnScroll>
+          ))}
+        </div>
       </div>
     </section>
   );

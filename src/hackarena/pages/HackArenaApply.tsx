@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Building2, CalendarDays, CheckCircle2, ClipboardList, FlaskConical, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarDays, Check, CheckCircle2, ClipboardList, FlaskConical, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { useSEO } from '@/hooks/use-seo';
 import HALayout from '../components/HALayout';
@@ -57,12 +57,12 @@ function validate(f: Form, c: { rules: boolean; offline: boolean; reporting: boo
 
 function Block({ n, title, sub, children }: { n: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-2xl border border-border/80 bg-card/50 p-5 sm:p-7">
+    <fieldset className="ha-card rounded-2xl p-5 sm:p-7">
       <legend className="sr-only">{title}</legend>
-      <div className="flex items-start gap-4 mb-6">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">{n}</span>
+      <div className="mb-6 flex items-start gap-4 border-b border-border/70 pb-5">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-semibold text-primary">{n}</span>
         <div>
-          <h2 className="font-heading text-xl font-bold">{title}</h2>
+          <h2 className="font-heading text-lg font-semibold">{title}</h2>
           {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
         </div>
       </div>
@@ -138,7 +138,7 @@ function ApplicationForm({ preview }: { preview: boolean }) {
     return (
       <div className="rounded-3xl border border-primary/40 bg-primary/5 p-8 md:p-12">
         <CheckCircle2 className="h-12 w-12 text-primary" />
-        <h2 className="mt-6 font-heading text-3xl md:text-4xl font-extrabold">Application received.</h2>
+        <h2 className="mt-6 font-heading text-3xl md:text-4xl font-semibold">Application received.</h2>
         <p className="mt-3 text-muted-foreground max-w-xl leading-relaxed">
           Thank you for applying to host a HackArena 2027 campus round at <span className="text-foreground font-semibold">{f.collegeName}</span>.
           {ref && <> Your reference is <span className="font-mono text-foreground">{ref}</span>.</>}
@@ -202,7 +202,7 @@ function ApplicationForm({ preview }: { preview: boolean }) {
         </div>
       </Block>
 
-      <fieldset className="rounded-2xl border border-border/80 bg-card/50 p-5 sm:p-7 space-y-3">
+      <fieldset className="rounded-2xl ha-card p-5 sm:p-7 space-y-3">
         <legend className="sr-only">Consent</legend>
         <div className="flex items-start gap-4 mb-3">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">06</span>
@@ -246,73 +246,46 @@ function ApplicationForm({ preview }: { preview: boolean }) {
 }
 
 const NEEDS = [
-  {
-    key: 'college',
-    icon: Building2,
-    title: 'College',
-    items: ['College name', 'City & state', 'Website', 'Type (Govt / Private / Deemed)', 'Approx. tech students'],
-    span: 'sm:col-span-4',
-    tone: 'default',
-  },
-  {
-    key: 'round',
-    icon: CalendarDays,
-    title: 'Campus round plan',
-    items: ['Preferred date', 'Backup date', '10 Feb – 25 Apr 2027', 'Expected teams (min. 20)', 'Venue'],
-    span: 'sm:col-span-2 sm:row-span-2',
-    tone: 'accent',
-  },
-  {
-    key: 'spoc',
-    icon: GraduationCap,
-    title: 'Faculty SPOC',
-    items: ['Name', 'Dean / Faculty Coordinator / HOD', 'Department', 'Official email', 'Phone'],
-    span: 'sm:col-span-2',
-    tone: 'default',
-  },
-  {
-    key: 'student',
-    icon: UserRound,
-    title: 'Student Coordinator',
-    items: ['Name', 'Year & branch', 'Email', 'Phone', 'LinkedIn (optional)'],
-    span: 'sm:col-span-2',
-    tone: 'default',
-  },
+  { n: '01', icon: Building2, title: 'College', items: ['College name, city & state', 'Website (optional)', 'Govt / Private / Deemed', 'Approx. number of tech students'] },
+  { n: '02', icon: GraduationCap, title: 'Faculty SPOC', items: ['Name & department', 'Dean, Faculty Coordinator or HOD', 'Official college email', 'Phone number'] },
+  { n: '03', icon: UserRound, title: 'Student Coordinator', items: ['Name, year & branch', 'Email & phone', 'LinkedIn (optional)'] },
+  { n: '04', icon: CalendarDays, title: 'Round plan', items: ['Preferred date (+ a backup)', 'Between 10 Feb – 25 Apr 2027', 'Expected teams (min. 20)', 'Venue on campus'] },
 ] as const;
 
-/** "What you'll need" as its own container, four boxes in a bento grid. */
+/** "Before you start": the four parts of the form, in the same order as the form. */
 function WhatYoullNeed() {
   return (
-    <div className="mb-8 rounded-3xl border border-border/80 bg-card/60 p-5 sm:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 font-heading text-xl font-bold"><ClipboardList className="h-5 w-5 text-primary" /> What you&apos;ll need</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Keep these handy so the SPOC and Student Coordinator can apply in one go.</p>
+    <div className="ha-card mb-8 overflow-hidden rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><ClipboardList className="h-[18px] w-[18px]" /></span>
+          <div>
+            <h2 className="font-heading text-base font-semibold">Before you start</h2>
+            <p className="text-sm text-muted-foreground">Keep these ready. The form has the same four parts.</p>
+          </div>
         </div>
-        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">~5 minutes</span>
+        <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">About 5 minutes</span>
       </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-6">
-        {NEEDS.map((n) => {
-          const accent = n.tone === 'accent';
-          return (
-            <div
-              key={n.key}
-              className={`group rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_hsl(var(--primary)/0.5)] ${n.span} ${
-                accent ? 'border-primary/40 bg-gradient-to-br from-primary/15 via-primary/[0.06] to-transparent' : 'border-border/80 bg-background/70 hover:border-primary/40'
-              }`}
-            >
-              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${accent ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'}`}>
-                <n.icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-4 font-heading text-base font-bold">{n.title}</h3>
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {n.items.map((it) => (
-                  <li key={it} className="rounded-full border border-border/80 bg-card px-2.5 py-1 text-xs text-foreground/85">{it}</li>
-                ))}
-              </ul>
+      <div className="grid divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0">
+        {NEEDS.map((n, i) => (
+          <div key={n.n} className={`p-5 sm:p-6 ${i % 2 === 1 ? 'sm:border-l sm:border-border/70' : ''} ${i >= 2 ? 'sm:border-t sm:border-border/70' : ''}`}>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-primary"><n.icon className="h-4 w-4" /></span>
+              <div>
+                <div className="font-mono text-[10px] text-muted-foreground">Step {n.n}</div>
+                <h3 className="font-heading text-sm font-semibold leading-tight">{n.title}</h3>
+              </div>
             </div>
-          );
-        })}
+            <ul className="mt-4 space-y-2">
+              {n.items.map((it) => (
+                <li key={it} className="flex gap-2 text-[13px] leading-snug text-foreground/85">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.5} />
+                  {it}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -338,8 +311,8 @@ export default function HackArenaApply() {
           <Link to={HA_BASE} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> HackArena 2027
           </Link>
-          <h1 className="mt-5 font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.02] tracking-tight">
-            Apply as a <span className="text-gradient">college.</span>
+          <h1 className="mt-5 font-heading text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.02] tracking-tight">
+            Apply as a <span className="text-primary">college.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-muted-foreground text-base md:text-lg leading-relaxed">
             A Faculty SPOC (Dean, Faculty Coordinator or HOD) applies together with a Student Coordinator. It takes about 5 minutes.
@@ -362,16 +335,16 @@ export default function HackArenaApply() {
             {formOpen ? (
               <ApplicationForm preview={preview && phase !== 'open'} />
             ) : phase === 'pre' ? (
-              <div className="rounded-3xl border border-border/80 bg-card/50 p-7 md:p-10">
+              <div className="rounded-3xl ha-card p-7 md:p-10">
                 <Lock className="h-8 w-8 text-primary" />
-                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-extrabold">Applications open on 25 November 2026.</h2>
+                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications open on 25 November 2026.</h2>
                 <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST. Line up the details above so your SPOC and Student Coordinator can apply in one go.</p>
                 <div className="mt-8 max-w-lg"><Countdown target={HA_DATES.applicationsOpen} label="Applications open in" /></div>
               </div>
             ) : (
-              <div className="rounded-3xl border border-border/80 bg-card/50 p-7 md:p-10">
+              <div className="rounded-3xl ha-card p-7 md:p-10">
                 <Lock className="h-8 w-8 text-primary" />
-                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-extrabold">Applications closed.</h2>
+                <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications closed.</h2>
                 <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">College applications closed on 5 January 2027. Find approved campus rounds and register on your college&apos;s page.</p>
                 <div className="mt-8"><PrimaryButton to={`${HA_BASE}#campuses`}>Find your campus</PrimaryButton></div>
               </div>
@@ -379,11 +352,11 @@ export default function HackArenaApply() {
           </div>
 
           <aside className="lg:sticky lg:top-24 h-fit space-y-5">
-            <div className="rounded-2xl border border-border/80 bg-card/50 p-6">
+            <div className="rounded-2xl ha-card p-6">
               <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">After you apply</h2>
               <div className="mt-5"><NextSteps /></div>
             </div>
-            <div className="rounded-2xl border border-border/80 bg-card/50 p-6 text-sm">
+            <div className="rounded-2xl ha-card p-6 text-sm">
               <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">At a glance</h2>
               <dl className="mt-4 space-y-3">
                 {[

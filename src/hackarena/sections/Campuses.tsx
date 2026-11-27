@@ -67,7 +67,7 @@ export default function Campuses({
       <SectionHeading
         n="02"
         eyebrow="Campus events"
-        title={<>Find your <span className="text-gradient">campus round.</span></>}
+        title={<>Find your <span className="text-primary">campus round.</span></>}
         lead="Every approved college appears here as soon as its registration page goes live. Register on your own college's page: all team members must be from the same college."
       />
 
@@ -81,7 +81,7 @@ export default function Campuses({
         <div className="relative overflow-hidden rounded-3xl border border-dashed border-border bg-background/50 px-6 py-14 md:py-20 text-center">
           <div aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2 h-40 w-[480px] bg-primary/15 blur-3xl" />
           <Building2 className="relative mx-auto h-10 w-10 text-primary" />
-          <h3 className="relative mt-5 font-heading text-2xl md:text-3xl font-extrabold">Campus rounds are coming soon</h3>
+          <h3 className="relative mt-5 font-heading text-2xl md:text-3xl font-semibold">Campus rounds are coming soon</h3>
           <p className="relative mx-auto mt-3 max-w-xl text-muted-foreground leading-relaxed">
             {error
               ? "We couldn't load the campus list just now."

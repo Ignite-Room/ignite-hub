@@ -21,7 +21,7 @@ function LogoGrid({ items, big = false }: { items: Sponsor[]; big?: boolean }) {
         ) : (
           <span className="font-heading font-bold text-foreground">{s.name}</span>
         );
-        const cls = `flex items-center justify-center rounded-2xl border border-border/80 bg-card/60 ${big ? 'h-32' : 'h-24'} px-4 transition-all hover:-translate-y-0.5 hover:border-primary/40`;
+        const cls = `flex items-center justify-center rounded-2xl ha-card ${big ? 'h-32' : 'h-24'} px-4 transition-all hover:-translate-y-0.5 hover:border-primary/40`;
         return s.website ? (
           <a key={s.name} href={s.website} target="_blank" rel="noopener noreferrer" className={cls} title={s.name}>{inner}</a>
         ) : (
@@ -77,7 +77,7 @@ function PartnerForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative rounded-2xl border border-border/80 bg-card/60 p-6 md:p-8 grid gap-5 md:grid-cols-2">
+    <form onSubmit={submit} noValidate className="relative rounded-2xl ha-card p-6 md:p-8 grid gap-5 md:grid-cols-2">
       <Honeypot value={hp} onChange={setHp} />
       <TextField label="Company name" required value={f.company} onChange={set('company')} error={errors.company} autoComplete="organization" maxLength={120} />
       <TextField label="Contact name" required value={f.name} onChange={set('name')} error={errors.name} autoComplete="name" maxLength={100} />
@@ -116,11 +116,11 @@ export function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
   const anyCurrent = title.length + tracks.length + partners.length > 0;
 
   const cta = (
-    <RevealOnScroll className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-primary/15 via-card/60 to-card/60 p-8 md:p-10">
+    <RevealOnScroll className="relative overflow-hidden rounded-3xl ha-card bg-primary/[0.04] p-8 md:p-10">
       <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] items-center">
         <div>
           <Handshake className="h-8 w-8 text-primary" />
-          <h3 className="mt-5 font-heading text-2xl md:text-3xl font-extrabold">Partner with HackArena 2027</h3>
+          <h3 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Partner with HackArena 2027</h3>
           <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">
             Put your brand in front of student builders across {HA.campusTarget} campuses in India, three stages and a {HA.finaleHours}-hour Grand Finale in {HA.finaleCity}.
             Title, track, finale and campus-round partnerships are open.
@@ -135,7 +135,7 @@ export function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
 
   return (
     <Section id="sponsors">
-      <SectionHeading n="07" eyebrow="Sponsors & partners" title={anyCurrent ? 'Backed by.' : <>Build this with <span className="text-gradient">us.</span></>} />
+      <SectionHeading n="07" eyebrow="Sponsors & partners" title={anyCurrent ? 'Backed by.' : <>Build this with <span className="text-primary">us.</span></>} />
 
       {anyCurrent && (
         <div className="space-y-12 mb-14">

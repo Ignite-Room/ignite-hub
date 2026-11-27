@@ -85,7 +85,7 @@ export default function HackArenaCampus() {
             </div>
           ) : !campus ? (
             <div className="mt-10 rounded-3xl border border-dashed border-border p-10 text-center">
-              <h1 className="font-heading text-3xl font-extrabold">{isError ? "Couldn't load this campus" : 'Campus round not found'}</h1>
+              <h1 className="font-heading text-3xl font-semibold">{isError ? "Couldn't load this campus" : 'Campus round not found'}</h1>
               <p className="mt-3 text-muted-foreground">
                 {isError ? 'Please try again in a moment.' : "This college isn't listed yet. Rounds appear as soon as each college's registration page goes live."}
               </p>
@@ -100,13 +100,13 @@ export default function HackArenaCampus() {
                 <LogoTile src={campus.logoUrl} name={campus.college} size="lg" />
                 <div>
                   <StatusBadge status={campus.status} />
-                  <h1 className="mt-3 font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.05] tracking-tight">{campus.college}</h1>
+                  <h1 className="mt-3 font-heading text-3xl sm:text-4xl md:text-5xl font-semibold leading-[1.05] tracking-tight">{campus.college}</h1>
                   <p className="mt-2 text-muted-foreground">{HA.name} · Campus Round</p>
                 </div>
               </div>
 
               <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-                <div className="rounded-2xl border border-border/80 bg-card/50 p-6 md:p-8">
+                <div className="rounded-2xl ha-card p-6 md:p-8">
                   <dl className="grid gap-6 sm:grid-cols-2">
                     <div>
                       <dt className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><CalendarDays className="h-4 w-4 text-primary" />Round date</dt>
@@ -135,7 +135,7 @@ export default function HackArenaCampus() {
                 </div>
 
                 <div className="space-y-4 order-first lg:order-none">
-                  <div className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/15 to-card/50 p-6">
+                  <div className="rounded-2xl border border-primary/40 bg-primary/[0.06] p-6">
                     {canRegister ? (
                       <>
                         <h2 className="font-heading text-xl font-bold">Registrations are open</h2>
@@ -169,7 +169,7 @@ export default function HackArenaCampus() {
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-border/80 bg-card/50 p-6">
+                  <div className="rounded-2xl ha-card p-6">
                     <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Share with your batch</h2>
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <a
@@ -188,7 +188,7 @@ export default function HackArenaCampus() {
                   </div>
 
                   {(campus.sponsorLogoUrl || campus.sponsorName) && (
-                    <div className="rounded-2xl border border-border/80 bg-card/50 p-6">
+                    <div className="rounded-2xl ha-card p-6">
                       <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">College sponsor</h2>
                       <div className="mt-4 flex h-16 items-center justify-center rounded-xl border border-border/70 bg-background/60 px-4">
                         {campus.sponsorLogoUrl ? <SponsorLogo src={campus.sponsorLogoUrl} alt={campus.sponsorName || 'College sponsor'} className="max-h-10 w-auto" /> : <span className="font-heading font-bold">{campus.sponsorName}</span>}
@@ -199,7 +199,7 @@ export default function HackArenaCampus() {
               </div>
 
               {campus.shortlist && campus.shortlist.length > 0 && (
-                <div className="mt-6 rounded-2xl border border-border/80 bg-card/50 p-6 md:p-8">
+                <div className="mt-6 rounded-2xl ha-card p-6 md:p-8">
                   <h2 className="flex items-center gap-2 font-heading text-2xl font-bold"><Trophy className="h-5 w-5 text-primary" />Shortlisted teams</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {campus.shortlist.length} team{campus.shortlist.length === 1 ? '' : 's'} heading to the prototype round
