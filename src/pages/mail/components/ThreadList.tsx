@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { Star, Paperclip, Archive, Trash2, MailOpen, Mail, Clock, Loader2, Inbox } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { MailThread, MailLabel, MailView } from '@/lib/mail-api';
-import { formatListDate, summarizeParticipants, FOLDER_LABELS } from '../utils';
+import { MailThread, MailLabel, MailView, MailDensity } from '@/lib/mail-api';
+import { formatListDate, summarizeParticipants, initials, avatarColor, FOLDER_LABELS } from '../utils';
 
 interface ThreadListProps {
     threads: MailThread[];
@@ -14,6 +14,10 @@ interface ThreadListProps {
     selectedIds: Set<string>;
     /** Index the keyboard cursor sits on, which is not the same as the open thread. */
     cursorIndex: number;
+    /** Row spacing, mirroring the three densities a mail client conventionally offers. */
+    density: MailDensity;
+    /** When off, rows show only the subject — more conversations per screen. */
+    showSnippets: boolean;
     loading: boolean;
     loadingMore: boolean;
     hasMore: boolean;
@@ -27,13 +31,25 @@ interface ThreadListProps {
     onLoadMore: () => void;
 }
 
+/**
+ * Row metrics per density. Only vertical rhythm changes — the information in a row is
+ * the same at every density, so scanning habits survive switching.
+ */
+const DENSITY: Record<MailDensity, { row: string; gap: string; snippet: boolean; avatar: string; avatarText: string }> = {
+    COMFORTABLE: { row: 'py-2.5', gap: 'gap-3', snippet: true, avatar: 'h-8 w-8', avatarText: 'text-[11px]' },
+    COZY: { row: 'py-1.5', gap: 'gap-2.5', snippet: true, avatar: 'h-7 w-7', avatarText: 'text-[10px]' },
+    // Compact drops the snippet line entirely; that is what makes it compact.
+    COMPACT: { row: 'py-1', gap: 'gap-2', snippet: false, avatar: 'h-6 w-6', avatarText: 'text-[9px]' },
+};
+
 export default function ThreadList({
     threads, labels, selfAddress, view, activeThreadId, selectedIds, cursorIndex,
-    loading, loadingMore, hasMore, canWrite, emptyHint,
+    density, showSnippets, loading, loadingMore, hasMore, canWrite, emptyHint,
     onOpen, onToggleSelect, onToggleSelectAll, onStar, onQuickAction, onLoadMore,
 }: ThreadListProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
     const labelById = new Map(labels.map((l) => [l.id, l]));
+    const metrics = DENSITY[density] ?? DENSITY.COMFORTABLE;
     const allSelected = threads.length > 0 && threads.every((t) => selectedIds.has(t.id));
 
     /** Loads the next page once the sentinel row is close to the viewport. */
@@ -87,13 +103,18 @@ export default function ThreadList({
                     const selected = selectedIds.has(thread.id);
                     const active = activeThreadId === thread.id;
                     const threadLabels = thread.labelIds.map((id) => labelById.get(id)).filter(Boolean) as MailLabel[];
+                    const counterpart = thread.participants.find((p) => p.address !== selfAddress)
+                        ?? thread.participants[0]
+                        ?? null;
 
                     return (
                         <div
                             key={thread.id}
                             onClick={() => onOpen(thread, index)}
                             className={cn(
-                                'group relative flex cursor-pointer items-start gap-3 border-b border-border/60 px-4 py-2.5 transition',
+                                'group relative flex cursor-pointer items-start border-b border-border/60 px-4 transition',
+                                metrics.row,
+                                metrics.gap,
                                 active ? 'bg-primary/8' : selected ? 'bg-primary/5' : 'hover:bg-muted/60',
                                 // The keyboard cursor is shown as a rail so j/k navigation is
                                 // visible even when nothing has been opened yet.
@@ -121,6 +142,23 @@ export default function ThreadList({
                                     />
                                 </button>
                             </div>
+
+                            {/* The person on the other side of the conversation. Drafts have
+                                nobody yet, so they get no avatar rather than a placeholder. */}
+                            {counterpart ? (
+                                <span
+                                    className={cn(
+                                        'flex shrink-0 items-center justify-center rounded-full font-bold text-white',
+                                        metrics.avatar, metrics.avatarText,
+                                    )}
+                                    style={{ backgroundColor: avatarColor(counterpart.address) }}
+                                    aria-hidden
+                                >
+                                    {initials(counterpart)}
+                                </span>
+                            ) : (
+                                <span className={cn('shrink-0', metrics.avatar)} aria-hidden />
+                            )}
 
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline gap-2">
@@ -160,7 +198,9 @@ export default function ThreadList({
                                     {thread.hasAttachments && <Paperclip className="h-3 w-3 shrink-0 text-muted-foreground" />}
                                 </div>
 
-                                <p className="mt-0.5 truncate text-xs text-muted-foreground">{thread.snippet}</p>
+                                {metrics.snippet && showSnippets && (
+                                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{thread.snippet}</p>
+                                )}
                             </div>
 
                             {/* Row actions replace the timestamp on hover, exactly like Gmail. */}

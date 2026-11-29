@@ -1,30 +1,35 @@
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { MailX, ShieldAlert, Loader2, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import TwoFactorSetup from '@/components/TwoFactorSetup';
+import { useAuth } from '@/lib/auth-context';
 import { mailApi, getMailToken, clearMailToken, MailboxSummary } from '@/lib/mail-api';
+import MailSignIn from './MailSignIn';
 import MailLock from './MailLock';
 import MailApp from './MailApp';
 
 /**
- * Entry point for /mail.
+ * Entry point for Ignite Mail.
  *
- * Three gates stand between a signed-in account and an inbox, in this order:
- *   1. a mailbox must exist for the account (admins provision them);
- *   2. authenticator 2FA must be enabled — mail is never protected by a password alone;
- *   3. a live step-up code must be exchanged for a short-lived mail token.
+ * Three states, in order:
+ *   1. signed out — the mail sign-in page, which is a front door of its own;
+ *   2. signed in but locked — the mail token has gone (expired, idle, or locked by
+ *      hand) while the account session is still good;
+ *   3. open.
  *
- * The page is intentionally unlinked from the marketing site and the app nav. It is
- * reachable only by typing the URL, and it tells search engines to stay away.
+ * Two-factor authentication is offered rather than required. A password alone opens
+ * a mailbox unless its owner has enrolled an authenticator, which is a deliberate
+ * trade of strength for the ability to hand someone credentials and have them work.
+ *
+ * The page is unlinked from the marketing site and tells search engines to stay away.
  */
 export default function MailPage() {
+    const { isAuthenticated, logout } = useAuth();
+    const queryClient = useQueryClient();
     const [unlocked, setUnlocked] = useState(() => Boolean(getMailToken()));
     const [lockReason, setLockReason] = useState<string>();
 
-    // /mail must never be indexed. The tag is added on mount and removed on unmount so
-    // it cannot leak onto the rest of the SPA.
     useEffect(() => {
         const meta = document.createElement('meta');
         meta.name = 'robots';
@@ -43,18 +48,40 @@ export default function MailPage() {
         queryFn: () => mailApi.getStatus(),
         staleTime: 30_000,
         retry: false,
+        enabled: isAuthenticated,
     });
 
-    const handleLocked = (reason: string) => {
+    const handleLocked = useCallback((reason: string) => {
         clearMailToken();
         setLockReason(reason);
         setUnlocked(false);
-    };
+    }, []);
 
-    const handleUnlocked = (_mailbox: MailboxSummary) => {
+    /** Ends everything: the mail token and the account session both go. */
+    const handleSignOut = useCallback(async () => {
+        try {
+            await mailApi.lock();
+        } catch {
+            // A failed revoke must not strand the user on a page they asked to leave.
+        }
+        clearMailToken();
+        logout();
+        queryClient.clear();
+        setUnlocked(false);
         setLockReason(undefined);
-        setUnlocked(true);
-    };
+    }, [logout, queryClient]);
+
+    if (!isAuthenticated) {
+        return (
+            <MailSignIn
+                onSignedIn={() => {
+                    queryClient.invalidateQueries({ queryKey: ['mail'] });
+                    setLockReason(undefined);
+                    setUnlocked(true);
+                }}
+            />
+        );
+    }
 
     if (isLoading) {
         return (
@@ -70,6 +97,7 @@ export default function MailPage() {
                 icon={<ShieldAlert className="h-7 w-7 text-destructive" />}
                 title="Mail is unavailable"
                 body="We could not reach the mail service. Try again in a moment."
+                onSignOut={handleSignOut}
             />
         );
     }
@@ -80,57 +108,43 @@ export default function MailPage() {
                 icon={<MailX className="h-7 w-7 text-muted-foreground" />}
                 title="No mailbox on this account"
                 body="Ignite Mail is for staff addresses. Ask an administrator to provision a mailbox for you, then come back here."
+                onSignOut={handleSignOut}
             />
         );
     }
 
-    if (!status.totpEnabled) {
+    if (!unlocked) {
         return (
-            <div className="min-h-screen bg-background px-4 py-12">
-                <div className="mx-auto max-w-2xl">
-                    <div className="mb-8 text-center">
-                        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-                            <ShieldAlert className="h-7 w-7 text-primary" />
-                        </div>
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            Set up two-factor authentication
-                        </h1>
-                        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                            Your mailbox at <span className="font-medium text-foreground">{status.mailboxes[0]?.address}</span> is
-                            ready, but Ignite Mail requires an authenticator app before it will open. This is what stops a stolen
-                            password from becoming a read of your inbox.
-                        </p>
-                    </div>
-
-                    <div className="rounded-2xl border border-border bg-card p-6">
-                        <TwoFactorSetup />
-                    </div>
-
-                    <p className="mt-6 text-center text-sm text-muted-foreground">
-                        Once it is enabled, <button onClick={() => window.location.reload()} className="font-medium text-primary underline-offset-4 hover:underline">reload this page</button> to open your mail.
-                    </p>
-                </div>
-            </div>
+            <MailLock
+                mailboxes={status.mailboxes}
+                usesTotp={status.totpEnabled}
+                reason={lockReason}
+                onUnlocked={(_mailbox: MailboxSummary) => { setLockReason(undefined); setUnlocked(true); }}
+                onSignOut={handleSignOut}
+            />
         );
     }
 
-    if (!unlocked) {
-        return <MailLock mailboxes={status.mailboxes} reason={lockReason} onUnlocked={handleUnlocked} />;
-    }
-
-    return <MailApp onLocked={handleLocked} />;
+    return <MailApp onLocked={handleLocked} onSignOut={handleSignOut} />;
 }
 
-function Shell({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+function Shell({ icon, title, body, onSignOut }: {
+    icon: React.ReactNode; title: string; body: string; onSignOut?: () => void;
+}) {
     return (
         <div className="flex min-h-screen items-center justify-center bg-background px-4">
             <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
                 <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">{icon}</div>
                 <h1 className="text-xl font-bold text-foreground">{title}</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{body}</p>
-                <Button asChild variant="outline" className="mt-6 gap-2 rounded-full">
-                    <Link to="/home"><ArrowLeft className="h-4 w-4" /> Back to Ignite Room</Link>
-                </Button>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <Button asChild variant="outline" className="gap-2 rounded-full">
+                        <Link to="/home"><ArrowLeft className="h-4 w-4" /> Back to Ignite Room</Link>
+                    </Button>
+                    {onSignOut && (
+                        <Button variant="ghost" className="rounded-full" onClick={onSignOut}>Sign out</Button>
+                    )}
+                </div>
             </div>
         </div>
     );

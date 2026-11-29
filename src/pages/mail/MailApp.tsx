@@ -4,7 +4,7 @@ import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import {
     Search, X, Lock, RefreshCw, Archive, Trash2, MailOpen, Mail, Clock,
-    Tag, ShieldAlert, ShieldCheck, ArchiveRestore, Keyboard, ChevronDown, Loader2, Menu, Settings2,
+    Tag, ShieldAlert, ShieldCheck, ArchiveRestore, Keyboard, ChevronDown, Loader2, Menu, Settings2, LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +21,8 @@ import {
 } from '@/lib/mail-api';
 import { snoozeOptions, FOLDER_LABELS, initials, avatarColor } from './utils';
 import MailSidebar from './components/MailSidebar';
+import MailWordmark from './components/MailWordmark';
+import PresenceMenu from './components/PresenceMenu';
 import ThreadList from './components/ThreadList';
 import ThreadView from './components/ThreadView';
 import Composer, { ComposerSeed } from './components/Composer';
@@ -29,14 +31,16 @@ import ShortcutsDialog from './components/ShortcutsDialog';
 
 interface MailAppProps {
     onLocked: (reason: string) => void;
+    /** Ends the account session too, not just the mail token. */
+    onSignOut: () => void;
 }
 
 const PAGE_SIZE = 50;
 
-export default function MailApp({ onLocked }: MailAppProps) {
+export default function MailApp({ onLocked, onSignOut }: MailAppProps) {
     const queryClient = useQueryClient();
     const { user, isAdmin } = useAuth();
-    const { resolvedTheme } = useTheme();
+    const { resolvedTheme, setTheme } = useTheme();
     const isDark = resolvedTheme === 'dark';
 
     const [view, setView] = useState<MailView>('INBOX');
@@ -67,6 +71,20 @@ export default function MailApp({ onLocked }: MailAppProps) {
     const bootstrap = useQuery({
         queryKey: ['mail', 'bootstrap'],
         queryFn: () => mailApi.bootstrap(),
+        retry: false,
+    });
+
+    const signatures = useQuery({
+        queryKey: ['mail', 'signatures'],
+        queryFn: () => mailApi.listSignatures(),
+        staleTime: 5 * 60_000,
+    });
+
+    // Writing help only exists if the server has a key for it; asked once per session.
+    const assist = useQuery({
+        queryKey: ['mail', 'assist-status'],
+        queryFn: () => mailApi.assistStatus(),
+        staleTime: Infinity,
         retry: false,
     });
 
@@ -116,6 +134,17 @@ export default function MailApp({ onLocked }: MailAppProps) {
     const labels = bootstrap.data?.labels ?? [];
     const canWrite = bootstrap.data?.level !== 'READ_ONLY';
     const selfAddress = mailbox?.address ?? '';
+
+    // Appearance comes from the mailbox, not from browser storage, so the inbox looks
+    // the same on every device its owner signs in from.
+    const density = mailbox?.density ?? 'COMFORTABLE';
+    const readingPane = mailbox?.readingPane ?? 'RIGHT';
+    const showSnippets = mailbox?.showSnippets ?? true;
+
+    useEffect(() => {
+        if (!mailbox) return;
+        setTheme(mailbox.theme === 'LIGHT' ? 'light' : mailbox.theme === 'DARK' ? 'dark' : 'system');
+    }, [mailbox?.theme, setTheme, mailbox]);
 
     const refreshAll = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: ['mail', 'threads'] });
@@ -225,6 +254,7 @@ export default function MailApp({ onLocked }: MailAppProps) {
             openComposer({
                 subject: /^fwd:/i.test(message.subject) ? message.subject : `Fwd: ${message.subject}`,
                 inReplyToMessageId: message.id,
+                replyThreadId: message.threadId,
             });
             return;
         }
@@ -235,10 +265,16 @@ export default function MailApp({ onLocked }: MailAppProps) {
             ? [...message.to, ...message.cc].filter((a) => a.address !== selfAddress && a.address !== replyTarget.address)
             : [];
 
-        openComposer({ to: [replyTarget], cc, inReplyToMessageId: message.id });
+        openComposer({ to: [replyTarget], cc, inReplyToMessageId: message.id, replyThreadId: message.threadId });
     }, [openComposer, selfAddress]);
 
-    const handleSent = useCallback((messageId: string, undoWindowMs: number) => {
+    const handleSent = useCallback((messageId: string, undoWindowMs: number, archiveThreadId: string | null) => {
+        // Archiving first means the conversation is already gone from the inbox by the
+        // time the "sent" toast appears, which is the whole point of the button.
+        if (archiveThreadId) {
+            void mailApi.act({ threadIds: [archiveThreadId], action: 'archive' })
+                .catch(() => toast.error('Sent, but the conversation could not be archived.'));
+        }
         refreshAll();
         toast('Message sent', {
             action: {
@@ -463,7 +499,7 @@ export default function MailApp({ onLocked }: MailAppProps) {
     const activeLabel = labels.find((l) => l.id === labelId);
 
     return (
-        <div className="flex h-screen flex-col overflow-hidden bg-background">
+        <div className="mail-root flex h-screen flex-col overflow-hidden bg-background">
             {/* ── Top bar ── */}
             <header className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-2.5 md:px-4">
                 <button
@@ -474,10 +510,7 @@ export default function MailApp({ onLocked }: MailAppProps) {
                     <Menu className="h-5 w-5" />
                 </button>
 
-                <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-lg font-extrabold tracking-tight text-primary">Ignite</span>
-                    <span className="hidden text-lg font-semibold text-foreground sm:inline">Mail</span>
-                </div>
+                <MailWordmark size="sm" className="shrink-0" />
 
                 <form onSubmit={submitSearch} className="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full bg-muted px-4 py-2">
                     <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -518,15 +551,30 @@ export default function MailApp({ onLocked }: MailAppProps) {
                     <Keyboard className="h-4 w-4" />
                 </button>
 
+                <PresenceMenu
+                    presence={mailbox.presence}
+                    message={mailbox.presenceMessage}
+                    disabled={!canWrite}
+                    onChanged={() => queryClient.invalidateQueries({ queryKey: ['mail', 'bootstrap'] })}
+                />
+
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button className="flex items-center gap-1.5 rounded-full p-0.5 transition hover:bg-muted">
-                            <span
-                                className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
-                                style={{ backgroundColor: avatarColor(mailbox.address) }}
-                            >
-                                {initials({ name: mailbox.displayName, address: mailbox.address })}
-                            </span>
+                            {mailbox.avatarUrl ? (
+                                <img
+                                    src={mailbox.avatarUrl}
+                                    alt=""
+                                    className="h-8 w-8 rounded-full object-cover"
+                                />
+                            ) : (
+                                <span
+                                    className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
+                                    style={{ backgroundColor: avatarColor(mailbox.address) }}
+                                >
+                                    {initials({ name: mailbox.displayName, address: mailbox.address })}
+                                </span>
+                            )}
                             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                         </button>
                     </DropdownMenuTrigger>
@@ -560,8 +608,12 @@ export default function MailApp({ onLocked }: MailAppProps) {
                                 <Link to="/admin"><Settings2 className="mr-2 h-4 w-4" /> Manage mailboxes</Link>
                             </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem onClick={() => void lock()} className="text-destructive focus:text-destructive">
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => void lock()}>
                             <Lock className="mr-2 h-4 w-4" /> Lock mail
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={onSignOut} className="text-destructive focus:text-destructive">
+                            <LogOut className="mr-2 h-4 w-4" /> Sign out
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -639,13 +691,22 @@ export default function MailApp({ onLocked }: MailAppProps) {
 
                 <div className={cn(
                     'flex min-w-0 flex-1',
-                    // Below xl the reading pane replaces the list rather than sitting beside it,
-                    // because a three-pane layout on a laptop leaves neither pane usable.
-                    activeThreadId ? 'flex-col xl:flex-row' : 'flex-col',
+                    // Below xl a side-by-side reading pane leaves neither half usable, so the
+                    // thread replaces the list regardless of the chosen position.
+                    !activeThreadId ? 'flex-col'
+                        : readingPane === 'BOTTOM' ? 'flex-col'
+                            : readingPane === 'OFF' ? 'flex-col'
+                                : 'flex-col xl:flex-row',
                 )}>
                     <div className={cn(
                         'min-h-0 min-w-0 border-border',
-                        activeThreadId ? 'hidden xl:block xl:w-[420px] xl:shrink-0 xl:border-r' : 'flex-1',
+                        !activeThreadId ? 'flex-1'
+                            // "Off" means opening a conversation takes over the pane entirely,
+                            // the way a mail client with no preview does.
+                            : readingPane === 'OFF' ? 'hidden'
+                                : readingPane === 'BOTTOM'
+                                    ? 'hidden xl:block xl:h-[45%] xl:shrink-0 xl:border-b'
+                                    : 'hidden xl:block xl:w-[420px] xl:shrink-0 xl:border-r',
                     )}>
                         {activeQuery && (
                             <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
@@ -667,6 +728,8 @@ export default function MailApp({ onLocked }: MailAppProps) {
                             activeThreadId={activeThreadId}
                             selectedIds={selectedIds}
                             cursorIndex={cursorIndex}
+                            density={density}
+                            showSnippets={showSnippets}
                             loading={threads.isLoading}
                             loadingMore={threads.isFetchingNextPage}
                             hasMore={Boolean(threads.hasNextPage)}
@@ -723,6 +786,9 @@ export default function MailApp({ onLocked }: MailAppProps) {
             {composer && (
                 <Composer
                     seed={composer}
+                    sendAndArchive={mailbox?.sendAndArchive ?? false}
+                    signatures={signatures.data?.signatures ?? []}
+                    assistAvailable={assist.data?.available ?? false}
                     fromAddress={`${mailbox.displayName} <${mailbox.address}>`}
                     onClose={() => { setComposer(null); refreshAll(); }}
                     onSent={handleSent}

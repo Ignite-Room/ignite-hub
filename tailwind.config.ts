@@ -15,6 +15,7 @@ export default {
     extend: {
       fontFamily: {
         heading: ['Manrope', 'sans-serif'],
+        mail: ['Google Sans', 'Google Sans Text', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
         body: ['DM Sans', 'sans-serif'],
         serif: ['Georgia', 'serif'],
       },

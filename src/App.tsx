@@ -38,6 +38,7 @@ import ChallengePage from "./pages/careers/ChallengePage";
 import InterviewPage from "./pages/careers/InterviewPage";
 const MailCenter = lazy(() => import("./pages/admin/MailCenter"));
 const MailboxAdmin = lazy(() => import("./pages/admin/MailboxAdmin"));
+const MailConsole = lazy(() => import("./pages/admin/MailConsole"));
 
 // Ignite Mail — staff webmail. Deliberately unlinked from every nav; /mail is
 // reachable only by typing the URL, and the page tells crawlers to stay away.
@@ -102,9 +103,11 @@ const queryClient = new QueryClient();
  */
 const MailHostRoutes = () => (
   <Routes>
-    <Route path="/" element={<ProtectedRoute><MailPage /></ProtectedRoute>} />
-    <Route path="/admin" element={<AdminRoute><MailboxAdmin /></AdminRoute>} />
-    <Route path="/login" element={<LoginPage />} />
+    {/* Not wrapped in ProtectedRoute: the mail app has its own sign-in page and must
+        render it rather than bouncing to the site login. */}
+    <Route path="/" element={<MailPage />} />
+    <Route path="/admin" element={<AdminRoute><MailConsole /></AdminRoute>} />
+    <Route path="/admin/mailboxes" element={<AdminRoute><MailboxAdmin /></AdminRoute>} />
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>

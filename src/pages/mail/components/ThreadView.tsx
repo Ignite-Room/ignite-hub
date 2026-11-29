@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { mailApi, MailMessage, MailThread, MailAttachment } from '@/lib/mail-api';
 import { formatFullDate, formatBytes, initials, avatarColor, displayName } from '../utils';
+import { AtSign } from 'lucide-react';
 import MessageBody, { hasQuotedHistory } from './MessageBody';
 
 interface ThreadViewProps {
@@ -35,6 +36,21 @@ export default function ThreadView({
         setExpanded(new Set(messages.slice(-1).map((m) => m.id)));
     }, [thread.id, messages.length]);
 
+    const allExpanded = messages.length > 0 && messages.every((m) => expanded.has(m.id));
+
+    const toggleAll = () => {
+        setExpanded(allExpanded ? new Set() : new Set(messages.map((m) => m.id)));
+    };
+
+    /**
+     * Whether this mailbox is named in the conversation. Read from the markup the
+     * composer writes, so it matches exactly what the server files as a mention
+     * rather than being a second, subtly different rule.
+     */
+    const mentionsMe = messages.some((m) =>
+        (m.htmlBody ?? '').includes(`data-mention-address="${selfAddress}"`)
+        || (m.textBody ?? '').includes(`@${selfAddress}`));
+
     const toggle = (id: string) => {
         setExpanded((prev) => {
             const next = new Set(prev);
@@ -45,20 +61,44 @@ export default function ThreadView({
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex items-start gap-3 border-b border-border px-6 py-4">
-                <h1 className="min-w-0 flex-1 text-xl font-semibold leading-snug text-foreground">
-                    {thread.subject || '(no subject)'}
-                </h1>
+            <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-border bg-card/95 px-6 py-4 backdrop-blur">
+                <div className="min-w-0 flex-1">
+                    <h1 className="text-xl font-semibold leading-snug text-foreground">
+                        {thread.subject || '(no subject)'}
+                    </h1>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <span>{messages.length} message{messages.length === 1 ? '' : 's'}</span>
+                        {thread.labelIds.length > 0 && <span aria-hidden>·</span>}
+                        {mentionsMe && (
+                            <>
+                                <span aria-hidden>·</span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                                    <AtSign className="h-3 w-3" /> mentions you
+                                </span>
+                            </>
+                        )}
+                    </p>
+                </div>
+
+                {messages.length > 1 && (
+                    <button
+                        onClick={toggleAll}
+                        className="shrink-0 rounded-full px-2.5 py-1 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    >
+                        {allExpanded ? 'Collapse all' : 'Expand all'}
+                    </button>
+                )}
+
                 <button
                     onClick={onClose}
                     aria-label="Close conversation"
-                    className="rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    className="shrink-0 rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                 >
                     <X className="h-4 w-4" />
                 </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="mail-message-body flex-1 overflow-y-auto px-6 py-4">
                 <div className="space-y-3">
                     {messages.map((message, index) => (
                         <MessageCard

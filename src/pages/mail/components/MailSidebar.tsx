@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     Inbox, Star, Clock, Send, FileText, Archive, ShieldAlert, Trash2,
-    Plus, Tag, Pencil, ChevronDown, ChevronRight, Settings, HardDrive,
+    Plus, Tag, Pencil, ChevronDown, ChevronRight, Settings, HardDrive, AtSign, CalendarClock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -27,7 +27,9 @@ const FOLDERS: { view: MailView; icon: typeof Inbox }[] = [
     { view: 'INBOX', icon: Inbox },
     { view: 'STARRED', icon: Star },
     { view: 'SNOOZED', icon: Clock },
+    { view: 'MENTIONS', icon: AtSign },
     { view: 'SENT', icon: Send },
+    { view: 'SCHEDULED', icon: CalendarClock },
     { view: 'DRAFTS', icon: FileText },
     { view: 'ARCHIVE', icon: Archive },
     { view: 'SPAM', icon: ShieldAlert },
@@ -35,7 +37,7 @@ const FOLDERS: { view: MailView; icon: typeof Inbox }[] = [
 ];
 
 /** Folders whose badge should show the total, not the unread count. */
-const TOTAL_BADGE_VIEWS = new Set<MailView>(['DRAFTS', 'SNOOZED', 'STARRED', 'TRASH']);
+const TOTAL_BADGE_VIEWS = new Set<MailView>(['DRAFTS', 'SNOOZED', 'STARRED', 'TRASH', 'SCHEDULED']);
 
 export default function MailSidebar({
     view, labelId, counts, labels, usedBytes, quotaBytes, canWrite,

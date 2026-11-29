@@ -48,6 +48,8 @@ interface AuthContextType {
   resendLoginOtp: (email: string) => Promise<void>;
   registerGeneral: (data: { name: string; email: string; password: string; phone?: string }) => Promise<User>;
   applyAmbassador: (data: { college: string; enrollmentId: string; phone: string }) => Promise<void>;
+  /** Adopts a session minted elsewhere — the mail sign-in issues its own. */
+  adoptSession: (token: string, user: User, rememberMe?: boolean) => void;
   logout: () => void;
   isAdmin: boolean;
   isAuthenticated: boolean;
@@ -198,6 +200,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   };
 
+  const adoptSession = (newToken: string, newUser: User, rememberMe = false) => {
+    persistSession(newToken, newUser, rememberMe);
+  };
+
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -220,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendLoginOtp,
       registerGeneral,
       applyAmbassador,
+      adoptSession,
       logout,
       isAdmin: user?.role === 'ADMIN' || user?.role === 'admin',
       isAuthenticated: !!user,

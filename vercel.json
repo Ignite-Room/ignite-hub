@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -38,6 +38,10 @@
     {
       "source": "/chess/:path*",
       "destination": "https://chess3d-snowy.vercel.app/chess/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://15-206-248-106.sslip.io/api/:path*"
     },
     {
       "source": "/(.*)",

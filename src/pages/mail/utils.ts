@@ -97,6 +97,8 @@ export const FOLDER_LABELS: Record<string, string> = {
     INBOX: 'Inbox',
     STARRED: 'Starred',
     SNOOZED: 'Snoozed',
+    MENTIONS: 'Mentions',
+    SCHEDULED: 'Scheduled',
     SENT: 'Sent',
     DRAFTS: 'Drafts',
     ARCHIVE: 'Archive',
