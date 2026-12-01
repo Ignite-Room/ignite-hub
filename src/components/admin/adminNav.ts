@@ -1,6 +1,6 @@
 import {
     LayoutDashboard, Users, FileCheck, Building2, Trophy, ShieldCheck,
-    CalendarDays, UserCog, Briefcase, Send, Mail, Landmark, ListChecks, type LucideIcon,
+    CalendarDays, UserCog, Briefcase, Send, Mail, Landmark, ListChecks, GraduationCap, Globe, Inbox, MapPin, type LucideIcon,
 } from 'lucide-react';
 
 export interface AdminNavItem {
@@ -19,6 +19,20 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'Overview',
         items: [
             { label: 'Dashboard', to: '/ambassador/admin?tab=applications', icon: LayoutDashboard },
+        ],
+    },
+    {
+        label: 'Website',
+        items: [
+            { label: 'Events on the site', to: '/admin/site', icon: Globe },
+            { label: 'Enquiries', to: '/admin/site/enquiries', icon: Inbox },
+            { label: 'Chapters', to: '/admin/site/chapters', icon: MapPin },
+        ],
+    },
+    {
+        label: 'HackArena 2027',
+        items: [
+            { label: 'Campus rounds', to: '/admin/hackarena', icon: GraduationCap },
         ],
     },
     {

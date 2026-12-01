@@ -223,7 +223,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                         {step === 'credentials' && variant === 'general' && !onMailHost && (
                             <div className="flex items-center gap-6 mb-6 border-b border-border/50">
                                 <span className="text-foreground font-semibold text-sm pb-3 border-b-2 border-primary">Sign in</span>
-                                <Link to="/signup" className="text-muted-foreground hover:text-foreground font-semibold text-sm pb-3 transition-colors">Create account</Link>
+                                <Link to="/signup" state={location.state} className="text-muted-foreground hover:text-foreground font-semibold text-sm pb-3 transition-colors">Create account</Link>
                             </div>
                         )}
 
@@ -314,7 +314,7 @@ export default function LoginPage({ variant = 'general' }: LoginPageProps) {
                                         <>
                                             <p className="mt-6 text-center text-sm text-muted-foreground">
                                                 New here?{' '}
-                                                <Link to="/signup" className="text-primary hover:text-primary/80 font-medium transition-colors">Create a free account</Link>
+                                                <Link to="/signup" state={location.state} className="text-primary hover:text-primary/80 font-medium transition-colors">Create a free account</Link>
                                             </p>
                                             <p className="mt-3 text-center text-sm text-muted-foreground">
                                                 Want to become a Campus Ambassador?{' '}

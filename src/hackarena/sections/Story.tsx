@@ -231,7 +231,7 @@ export function ForColleges({ phase }: { phase: HAPhase }) {
         n="05"
         eyebrow="For colleges"
         title={<>Host a campus round at <span className="text-primary">your college.</span></>}
-        lead="For Deans, HODs and faculty coordinators. A Faculty SPOC applies together with a Student Coordinator."
+        lead="For Deans, HODs, faculty and students. Anyone can apply after signing in; every round needs a Faculty SPOC and a Student Coordinator."
       />
       <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
         <div className="grid gap-4 sm:grid-cols-2 auto-rows-fr">

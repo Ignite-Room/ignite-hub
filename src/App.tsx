@@ -10,9 +10,23 @@ import { isMailHost, mailAppUrl } from "./lib/mail-host";
 import { ProtectedRoute, AdminRoute, PartnerRoute, LandingRoute } from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import { Analytics } from "@vercel/analytics/react";
+import { ToastProvider } from "./site/toast";
+// New design (src/site): the member's campus-round dashboard and the HackArena
+// admin workspace. The public HackArena pages keep their own design (src/hackarena).
+const SiteHome = lazy(() => import("./site/home/Home"));
+const MyRound = lazy(() => import("./site/hackarena/MyRound"));
+const HAAdmin = lazy(() => import("./site/hackarena/HAAdmin"));
+const SiteAdmin = lazy(() => import("./site/admin/SiteAdmin"));
+const SiteEvents = lazy(() => import("./site/pages/Events"));
+const SiteEventDetail = lazy(() => import("./site/pages/EventDetail"));
+const SitePrograms = lazy(() => import("./site/pages/Programs"));
+const SiteChapters = lazy(() => import("./site/pages/Chapters"));
+const SiteChapter = lazy(() => import("./site/pages/Chapters").then((m) => ({ default: m.ChapterPage })));
+const SiteFounders = lazy(() => import("./site/pages/Founders"));
+const SiteCompanies = lazy(() => import("./site/pages/Companies"));
 
 // Existing site pages
-import Index from "./pages/Index";
+// Old landing page (src/pages/Index.tsx) is kept for rollback; "/" now uses src/site/home.
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -22,9 +36,9 @@ import Disclaimer from "./pages/Disclaimer";
 import Accessibility from "./pages/Accessibility";
 import CookiePolicy from "./pages/CookiePolicy";
 import JoinUs from "./pages/JoinUs";
-import PartnersPage from "./pages/PartnersPage";
+// Old PartnersPage replaced by /companies (src/site/pages/Companies.tsx).
 import Team from "./pages/Team";
-import ChapterDetailPage from "./pages/chapters/ChapterDetailPage";
+// Old ChapterDetailPage replaced by src/site/pages/Chapters.tsx.
 import Blog from "./pages/Blog";
 import Newsletter from "./pages/Newsletter";
 import FAQs from "./pages/FAQs";
@@ -61,8 +75,7 @@ const ExternalVerificationPage = lazy(() => import("./pages/admin/ExternalVerifi
 const TaskBoardAdmin = lazy(() => import("./pages/admin/TaskBoardAdmin"));
 
 // Events platform pages
-import EventsListPage from "./pages/events/EventsListPage";
-import EventDetailPage from "./pages/events/EventDetailPage";
+// Old EventsListPage / EventDetailPage replaced by src/site/pages (EventDetail falls back to the old page for unpublished previews).
 import EventRegisterPage from "./pages/events/EventRegisterPage";
 import EventTicketPage from "./pages/events/EventTicketPage";
 import OrganizerApplyPage from "./pages/events/OrganizerApplyPage";
@@ -135,6 +148,7 @@ const App = () => (
         <Sonner />
         <Analytics />
         <BrowserRouter>
+          <ToastProvider>
           <ScrollToTop />
           <Suspense fallback={
             <div className="min-h-screen bg-background flex items-center justify-center">
@@ -144,11 +158,17 @@ const App = () => (
           {isMailHost() ? <MailHostRoutes /> : (
           <Routes>
             {/* ── Main Site ─────────────────────────────────────── */}
-            <Route path="/" element={<LandingRoute><Index /></LandingRoute>} />
+            <Route path="/" element={<LandingRoute><SiteHome /></LandingRoute>} />
             <Route path="/join-us" element={<JoinUs />} />
-            <Route path="/partners" element={<PartnersPage />} />
+            <Route path="/partners" element={<Navigate to="/companies" replace />} />
+            <Route path="/companies" element={<SiteCompanies />} />
+            <Route path="/programs" element={<SitePrograms />} />
+            <Route path="/chapters" element={<SiteChapters />} />
+            <Route path="/founders-room" element={<SiteFounders />} />
+            <Route path="/admin/site" element={<AdminRoute><SiteAdmin /></AdminRoute>} />
+            <Route path="/admin/site/:view" element={<AdminRoute><SiteAdmin /></AdminRoute>} />
             <Route path="/team" element={<Team />} />
-            <Route path="/chapters/:city" element={<ChapterDetailPage />} />
+            <Route path="/chapters/:city" element={<SiteChapter />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/newsletter" element={<Newsletter />} />
             <Route path="/faqs" element={<FAQs />} />
@@ -166,6 +186,12 @@ const App = () => (
             <Route path="/hackarena-2027/apply" element={<HackArenaApply />} />
             <Route path="/hackarena-2027/rules" element={<HackArenaRules />} />
             <Route path="/hackarena-2027/campus/:slug" element={<HackArenaCampus />} />
+            <Route path="/hackarena-2027/portal/*" element={<Navigate to="/app/hackarena" replace />} />
+            {/* Anyone signed in tracks their HackArena campus round from their dashboard */}
+            <Route path="/app/hackarena" element={<ProtectedRoute><MyRound /></ProtectedRoute>} />
+            <Route path="/app/hackarena/:view" element={<ProtectedRoute><MyRound /></ProtectedRoute>} />
+            <Route path="/admin/hackarena" element={<AdminRoute><HAAdmin /></AdminRoute>} />
+            <Route path="/admin/hackarena/:view" element={<AdminRoute><HAAdmin /></AdminRoute>} />
             <Route path="/hackarena-2027/finalists" element={<HackArenaFinalists />} />
             <Route path="/hackarena2027" element={<Navigate to="/hackarena-2027" replace />} />
             <Route path="/hackarena" element={<Navigate to="/hackarena-2027" replace />} />
@@ -176,7 +202,7 @@ const App = () => (
             <Route path="/careers/interview/:token" element={<InterviewPage />} />
 
             {/* ── Events Platform ───────────────────────────────── */}
-            <Route path="/events" element={<EventsListPage />} />
+            <Route path="/events" element={<SiteEvents />} />
             <Route path="/events/organizers/apply" element={<OrganizerApplyPage />} />
             <Route path="/events/collaborator/accept" element={
               <ProtectedRoute><CollaboratorAcceptPage /></ProtectedRoute>
@@ -236,7 +262,7 @@ const App = () => (
             <Route path="/events/:slug/register" element={
               <ProtectedRoute><EventRegisterPage /></ProtectedRoute>
             } />
-            <Route path="/events/:slug" element={<EventDetailPage />} />
+            <Route path="/events/:slug" element={<SiteEventDetail />} />
 
             {/* ── Ambassador Platform (all under /ambassador) ───── */}
             {/* Landing page */}
@@ -319,6 +345,7 @@ const App = () => (
           </Routes>
           )}
           </Suspense>
+          </ToastProvider>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

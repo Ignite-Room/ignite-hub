@@ -62,24 +62,28 @@ const EMPTY: HAData = {
   stats: { approvedColleges: 0, liveRounds: 0 },
 };
 
-export const isConnected = () => Boolean(HA_API_URL);
+/** Campus data now comes from the Ignite Room backend, so it is always connected. */
+export const isConnected = () => true;
+
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:3001/api';
 
 async function fetchData(): Promise<HAData> {
-  if (!HA_API_URL) return EMPTY;
-  const res = await fetch(`${HA_API_URL}?action=data`, { redirect: 'follow' });
+  // Campuses appear here when Ignite Room approves a college in the admin workspace,
+  // and their Register button turns on when the Nymble link is marked live.
+  const res = await fetch(`${API_BASE}/hackarena/public`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
-  if (!json || json.ok === false) throw new Error(json?.error || 'Bad response');
   return {
     campuses: Array.isArray(json.campuses) ? json.campuses : [],
-    sponsors: Array.isArray(json.sponsors) ? json.sponsors : [],
-    finalists: Array.isArray(json.finalists) ? json.finalists : [],
+    // Sponsors and finalists aren't managed in the backend yet; their sections stay hidden.
+    sponsors: [],
+    finalists: [],
     stats: json.stats ?? EMPTY.stats,
     updatedAt: json.updatedAt,
   };
 }
 
-/** Live campus cards, sponsors and finalists from the team's Google Sheet. */
+/** Live campus cards from the Ignite Room backend. */
 export function useHAData() {
   return useQuery({
     queryKey: ['hackarena-2027-data'],

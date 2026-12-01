@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -52,6 +52,11 @@ export default function SignupGeneralPage() {
         resolver: zodResolver(schema),
     });
 
+    // Pages like the HackArena apply form send people here with state.from so they
+    // land back where they started once the account exists.
+    const location = useLocation();
+    const returnTo = (location.state as { from?: { pathname: string } } | null)?.from?.pathname;
+
     const onSubmit = async (data: FormData) => {
         setError('');
         setLoading(true);
@@ -70,7 +75,7 @@ export default function SignupGeneralPage() {
             <WelcomeBackSplash
                 email={currentUser.email}
                 mode="fresh"
-                onContinue={() => navigate(redirectPathForUser(currentUser), { replace: true })}
+                onContinue={() => navigate(returnTo || redirectPathForUser(currentUser), { replace: true })}
             />
         );
     }
@@ -79,7 +84,7 @@ export default function SignupGeneralPage() {
         return (
             <WelcomeBackSplash
                 email={currentUser.email}
-                onContinue={() => navigate(redirectPathForUser(currentUser), { replace: true })}
+                onContinue={() => navigate(returnTo || redirectPathForUser(currentUser), { replace: true })}
             />
         );
     }
@@ -103,7 +108,7 @@ export default function SignupGeneralPage() {
                 >
                     <div className="glass-card rounded-md p-6 sm:p-8 border border-border/50 shadow-2xl">
                         <div className="flex items-center gap-6 mb-6 border-b border-border/50">
-                            <Link to="/login" className="text-muted-foreground hover:text-foreground font-semibold text-sm pb-3 transition-colors">Sign in</Link>
+                            <Link to="/login" state={location.state} className="text-muted-foreground hover:text-foreground font-semibold text-sm pb-3 transition-colors">Sign in</Link>
                             <span className="text-foreground font-semibold text-sm pb-3 border-b-2 border-primary">Create account</span>
                         </div>
 
@@ -164,7 +169,7 @@ export default function SignupGeneralPage() {
 
                         <p className="mt-6 text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
-                            <Link to="/login" className="text-primary hover:text-primary/80 font-medium transition-colors">Log in</Link>
+                            <Link to="/login" state={location.state} className="text-primary hover:text-primary/80 font-medium transition-colors">Log in</Link>
                         </p>
                         <p className="mt-3 text-center text-sm text-muted-foreground">
                             Want to become a Campus Ambassador? Create your account above, then{' '}

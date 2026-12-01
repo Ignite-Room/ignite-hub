@@ -6,7 +6,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import RevealOnScroll from '@/components/design-system/RevealOnScroll';
 import { HA } from '../config';
 import { FAQ_COLLEGES, FAQ_STUDENTS } from '../content';
-import { Sponsor, submitForm } from '../api';
+import type { Sponsor } from '../api';
+import { sendEnquiry } from '@/site/data';
 import { PrimaryButton, Section, SectionHeading, SponsorLogo } from '../components/bits';
 import { EMAIL_RE, Honeypot, MultiChoice, PHONE_RE, TextArea, TextField, normPhone } from '../components/fields';
 
@@ -55,13 +56,22 @@ function PartnerForm({ onDone }: { onDone: () => void }) {
     setErrors(er);
     if (Object.keys(er).length) return;
     setState('sending');
-    const res = await submitForm('partner', { ...f, phone: normPhone(f.phone), interest }, { honeypot: hp });
-    if (res.ok) {
+    try {
+      await sendEnquiry({
+        kind: 'hackarena-partner',
+        name: f.name.trim(),
+        email: f.email.trim(),
+        phone: f.phone ? normPhone(f.phone) : undefined,
+        company: f.company.trim(),
+        message: f.message.trim() || undefined,
+        details: { 'Interested in': interest },
+        website: hp,
+      });
       track('ha_partner_submit');
       setState('done');
-    } else {
+    } catch (err) {
       setState('error');
-      setErrMsg(res.error === 'not-connected' ? 'not-connected' : res.error || 'Something went wrong');
+      setErrMsg((err as Error).message || 'Something went wrong');
     }
   };
 
@@ -89,11 +99,7 @@ function PartnerForm({ onDone }: { onDone: () => void }) {
       <TextArea className="md:col-span-2" label="Message" value={f.message} onChange={set('message')} maxLength={2000} placeholder="Tell us what you have in mind" />
       {state === 'error' && (
         <p className="md:col-span-2 text-sm text-destructive">
-          {errMsg === 'not-connected' ? (
-            <>Online requests aren&apos;t connected yet. Please email <a className="underline" href={`mailto:${HA.contactEmail}?subject=HackArena 2027 partnership`}>{HA.contactEmail}</a>.</>
-          ) : (
-            <>Couldn&apos;t send ({errMsg}). Try again, or email <a className="underline" href={`mailto:${HA.contactEmail}`}>{HA.contactEmail}</a>.</>
-          )}
+          Couldn&apos;t send ({errMsg}). Try again, or email <a className="underline" href={`mailto:${HA.contactEmail}`}>{HA.contactEmail}</a>.
         </p>
       )}
       <div className="md:col-span-2 flex items-center gap-4">

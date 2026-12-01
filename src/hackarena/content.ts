@@ -32,7 +32,7 @@ export const STAGES = [
 ] as const;
 
 export const KEY_DATES = [
-  { date: '25 Nov 2026 – 5 Jan 2027', title: 'College applications', body: 'Faculty SPOC and Student Coordinator apply together at igniteroom.in/hackarena-2027.' },
+  { date: '25 Nov 2026 – 5 Jan 2027', title: 'College applications', body: 'Anyone can apply (faculty or student) after signing in at igniteroom.in/hackarena-2027.' },
   { date: '10 Feb – 25 Apr 2027', title: 'Campus rounds', body: 'Each college picks its own date in this window.' },
   { date: 'Same day as each round', title: 'Shortlist announced', body: '20% of checked-in teams, up to 20 per college.' },
   { date: 'Within 2 days of each round', title: 'Recap, report & feedback', body: 'Recap reels, event report and feedback form from the college.' },
@@ -197,7 +197,7 @@ export const FAQ_STUDENTS: FaqItem[] = [
 export const FAQ_COLLEGES = (contactEmail: string): FaqItem[] => [
   {
     q: 'Who can apply for a college?',
-    a: 'A Faculty SPOC (Dean, Faculty Coordinator or HOD) together with a Student Coordinator, at igniteroom.in/hackarena-2027.',
+    a: 'Anyone with an Ignite Room account: a Dean, HOD, faculty member or student. Sign in and apply at igniteroom.in/hackarena-2027. Every round needs a Faculty SPOC, so if a student applies, we confirm faculty backing with the college before approving.',
   },
   { q: 'When can colleges apply?', a: '25 November 2026 to 5 January 2027.' },
   {
