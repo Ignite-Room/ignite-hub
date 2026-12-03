@@ -25,9 +25,10 @@ interface Application {
 }
 interface Submission {
     id: string; taskKey: string; name: string; email: string | null; phone: string | null; githubUsername: string | null;
-    screenshotUrl: string; status: string; createdAt: string;
+    screenshotUrl: string | null; status: string; createdAt: string;
+    selfSubmitted?: boolean; proofUrl?: string | null; notes?: string | null; pointsAwarded?: number;
     ambassador: { id: string; name: string; email: string; college: string | null };
-    task?: { title: string; key: string } | null;
+    task?: { title: string; key: string; kind?: 'REFERRAL' | 'SELF'; points?: number } | null;
 }
 
 // Fallback labels only for historical rows predating the dynamic Task table
@@ -451,7 +452,7 @@ export default function AdminDashboard() {
                             <div className="flex items-center gap-3">
                                 <div>
                                     <h2 className="text-xl font-bold text-foreground">Task Submissions</h2>
-                                    <p className="text-sm text-muted-foreground">Review screenshot proofs submitted via referral links.</p>
+                                    <p className="text-sm text-muted-foreground">Self tasks are proof sent by the campus leader; referral tasks come from people using a leader&apos;s link. Verifying credits the task&apos;s points.</p>
                                 </div>
                                 <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs" onClick={() => setExportModal({ type: 'submissions' })}>
                                     <Download className="w-3.5 h-3.5" /> Export
@@ -471,12 +472,16 @@ export default function AdminDashboard() {
                                 .map(sub => (
                                     <div key={sub.id} className="info-block p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                                         {/* Screenshot thumb */}
-                                        <button onClick={() => setScreenshotModal(sub.screenshotUrl)} className="relative w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-secondary/50 border border-border/50 hover:border-primary/40 transition-colors group">
-                                            <img src={sub.screenshotUrl} alt="screenshot" className="w-full h-full object-cover" />
-                                            <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Eye className="w-4 h-4 text-white" />
-                                            </div>
-                                        </button>
+                                        {sub.screenshotUrl ? (
+                                            <button onClick={() => setScreenshotModal(sub.screenshotUrl)} className="relative w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-secondary/50 border border-border/50 hover:border-primary/40 transition-colors group">
+                                                <img src={sub.screenshotUrl} alt="screenshot" className="w-full h-full object-cover" />
+                                                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <Eye className="w-4 h-4 text-white" />
+                                                </div>
+                                            </button>
+                                        ) : (
+                                            <div className="w-20 h-14 rounded-lg flex-shrink-0 bg-secondary/40 border border-border/50 flex items-center justify-center text-[11px] text-muted-foreground">Link only</div>
+                                        )}
 
                                         {/* Info */}
                                         <div className="flex-1 min-w-0">
@@ -485,6 +490,10 @@ export default function AdminDashboard() {
                                                 <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/10 text-primary">
                                                     {sub.task?.title || TASK_LABELS[sub.taskKey] || sub.taskKey}
                                                 </span>
+                                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${sub.selfSubmitted ? 'bg-sky-500/15 text-sky-400' : 'bg-secondary text-muted-foreground'}`}>
+                                                    {sub.selfSubmitted ? 'Self task' : 'Referral'}
+                                                </span>
+                                                {sub.task?.points ? <span className="text-xs text-muted-foreground">{sub.status === 'VERIFIED' ? `+${sub.pointsAwarded || 1}` : sub.task.points} pts</span> : null}
                                                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${sub.status === 'VERIFIED' ? 'bg-green-500/15 text-green-400' : sub.status === 'REJECTED' ? 'bg-destructive/15 text-destructive' : 'bg-amber-500/15 text-orange-400'}`}>
                                                     {sub.status}
                                                 </span>
@@ -494,6 +503,10 @@ export default function AdminDashboard() {
                                                     {[sub.email, sub.githubUsername, sub.phone].filter(Boolean).join(' · ') || '-'}
                                                 </p>
                                             </div>
+                                            {sub.proofUrl && (
+                                                <a href={sub.proofUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-primary hover:underline truncate mt-0.5">{sub.proofUrl}</a>
+                                            )}
+                                            {sub.notes && <p className="text-sm text-foreground/80 mt-0.5 whitespace-pre-wrap">{sub.notes}</p>}
                                             <p className="text-xs text-muted-foreground mt-0.5">
                                                 Via: <span className="text-foreground/70">{sub.ambassador.name}</span>
                                                 {sub.ambassador.college ? ` · ${sub.ambassador.college}` : ''}

@@ -24,14 +24,20 @@ interface FormState {
     ctaUrl: string;
     ctaLabel: string;
     points: number;
+    kind: 'REFERRAL' | 'SELF';
     fields: { phone: boolean; email: boolean; github: boolean };
     status: AdminTask['status'];
 }
 
 const EMPTY_FORM: FormState = {
     key: '', title: '', description: '', instructions: '', ctaUrl: '', ctaLabel: '',
-    points: 1, fields: { phone: false, email: false, github: false }, status: 'ACTIVE',
+    points: 1, kind: 'REFERRAL', fields: { phone: false, email: false, github: false }, status: 'ACTIVE',
 };
+
+const KINDS = [
+    ['SELF', 'Self task', 'The campus leader does it and submits proof, e.g. opening a campus chapter. Never shown on referral forms.'],
+    ['REFERRAL', 'Referral task', "Other people complete it through the leader's link or form, e.g. sign-ups or GitHub stars."],
+] as const;
 
 export default function TaskBoardAdmin() {
     useSEO({ title: 'Task Board', description: 'Manage ambassador tasks.', noindex: true });
@@ -64,7 +70,7 @@ export default function TaskBoardAdmin() {
         setForm({
             key: task.key, title: task.title, description: task.description,
             instructions: task.instructions || '', ctaUrl: task.ctaUrl || '', ctaLabel: task.ctaLabel || '',
-            points: task.points, fields: { phone: !!task.fields.phone, email: !!task.fields.email, github: !!task.fields.github },
+            points: task.points, kind: task.kind ?? 'REFERRAL', fields: { phone: !!task.fields.phone, email: !!task.fields.email, github: !!task.fields.github },
             status: task.status,
         });
         setSaveError('');
@@ -82,6 +88,7 @@ export default function TaskBoardAdmin() {
                 ctaUrl: form.ctaUrl || undefined,
                 ctaLabel: form.ctaLabel || undefined,
                 points: form.points,
+                kind: form.kind,
                 fields: form.fields,
                 status: form.status,
             };
@@ -154,6 +161,7 @@ export default function TaskBoardAdmin() {
                             <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <p className="font-medium text-foreground">{task.title}</p>
                                 <span className={`text-sm px-2 py-0.5 rounded-full font-medium border ${STATUS_STYLE[task.status]}`}>{task.status}</span>
+                                <span className={`text-sm px-2 py-0.5 rounded-full font-medium border ${task.kind === 'SELF' ? 'bg-sky-500/10 text-sky-500 border-sky-500/30' : 'bg-primary/10 text-primary border-primary/30'}`}>{task.kind === 'SELF' ? 'Self task' : 'Referral task'}</span>
                                 <span className="text-sm text-muted-foreground">{task.points} pt{task.points === 1 ? '' : 's'}</span>
                                 <span className="text-sm text-muted-foreground">{task.submissionCount} submission{task.submissionCount === 1 ? '' : 's'}</span>
                             </div>
@@ -227,6 +235,18 @@ export default function TaskBoardAdmin() {
                                         <Input value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })} placeholder="Open link" className="bg-secondary/50 border-border/50" />
                                     </div>
                                 </div>
+                                <div>
+                                    <Label className="text-sm text-muted-foreground mb-1.5 block">Task type</Label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {KINDS.map(([k, l, d]) => (
+                                            <button key={k} type="button" onClick={() => setForm({ ...form, kind: k })}
+                                                className={`text-left rounded-xl border p-3 transition-colors ${form.kind === k ? 'border-primary bg-primary/10' : 'border-border/50 hover:border-border'}`}>
+                                                <span className="block text-sm font-semibold text-foreground">{l}</span>
+                                                <span className="block text-xs text-muted-foreground mt-1">{d}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
                                         <Label className="text-sm text-muted-foreground mb-1.5 block">Points</Label>
@@ -242,7 +262,7 @@ export default function TaskBoardAdmin() {
                                         </select>
                                     </div>
                                 </div>
-                                <div>
+                                {form.kind === 'REFERRAL' && <div>
                                     <Label className="text-sm text-muted-foreground mb-2 block">Required fields from the submitter</Label>
                                     <div className="flex gap-4">
                                         {(['email', 'phone', 'github'] as const).map((f) => (
@@ -257,7 +277,7 @@ export default function TaskBoardAdmin() {
                                             </label>
                                         ))}
                                     </div>
-                                </div>
+                                </div>}
 
                                 <Button onClick={save} disabled={saving || !form.title || !form.description || (editing === 'new' && !form.key)} className="w-full gap-2 mt-2">
                                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save

@@ -14,6 +14,7 @@ import type { Task } from '@/lib/api';
 import ReferralChart from './components/ReferralChart';
 import SubmissionsTable from './components/SubmissionsTable';
 import StatsCard from './components/StatsCard';
+import LeaderTasks from './components/LeaderTasks';
 import igniteLogo from '@/assets/ignite-logo.png';
 import sparkle from '@/assets/figma/sparkle.png';
 import peopleIcon from '@/assets/figma/people-icon.png';
@@ -291,29 +292,9 @@ export default function AmbassadorDashboard() {
                         </div>
                     </motion.div>
 
-                    {/* Active Tasks Banner */}
-                    <motion.div variants={itemVariants}
-                        className="rounded-md p-4 sm:p-5 border border-border/50 bg-secondary/20"
-                    >
-                        <div className="flex items-center gap-3 mb-3">
-                            <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0">
-                                <Flame className="w-4 h-4 text-primary" />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="font-semibold text-foreground text-sm">{tasks.length} Active Task{tasks.length === 1 ? '' : 's'}</p>
-                                <p className="text-xs text-muted-foreground mt-0.5">Share your referral link: anyone who completes a task through it earns you leaderboard points.</p>
-                            </div>
-                        </div>
-                        {tasks.length > 0 && (
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                                {tasks.map((t) => (
-                                    <div key={t.id} className="rounded-md border border-border/40 bg-background/40 px-3.5 py-3">
-                                        <p className="text-sm font-medium text-foreground">{t.title}</p>
-                                        <p className="text-xs text-muted-foreground mt-0.5">{t.description}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                    {/* Campus leader tasks: self tasks (send proof) and referral tasks (share link) */}
+                    <motion.div variants={itemVariants} className="rounded-md p-4 sm:p-5 border border-border/50 bg-secondary/20">
+                        <LeaderTasks referralLink={referralLink} onShare={copyLink} />
                     </motion.div>
 
                     {/* Chart + Leaderboard Preview */}
