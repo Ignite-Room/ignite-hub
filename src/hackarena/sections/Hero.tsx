@@ -29,12 +29,12 @@ const SERIF = { fontFamily: '"Fraunces", Georgia, serif' } as const;
 /** The HackArena 2027 banner, built in code so it stays sharp and works in both themes. */
 function Banner() {
   return (
-    <div className="relative mx-auto w-full max-w-6xl">
+    <div className="relative mx-auto w-full max-w-7xl">
       <p style={WIDE} className="text-[13px] font-extrabold uppercase tracking-[0.04em] text-foreground sm:text-lg">
         The <span className="text-primary">National Arena</span> is back
       </p>
 
-      <div className="relative mt-5 border border-primary/45 px-4 pb-7 pt-6 sm:mt-7 sm:px-10 sm:pb-9 sm:pt-8">
+      <div className="relative mt-4 border border-primary/45 px-4 pb-6 pt-5 sm:mt-5 sm:px-8 sm:pb-7 sm:pt-6">
         {/* corner ticks + terminal tag, as on the banner */}
         <span aria-hidden className="absolute -left-px -top-px h-3 w-3 border-l-2 border-t-2 border-primary" />
         <span aria-hidden className="absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-primary" />
@@ -50,19 +50,19 @@ function Banner() {
           <span
             aria-hidden
             style={{ ...WIDE, textShadow: '0.05em 0.05em 0 hsl(var(--primary) / 0.35)' }}
-            className="block whitespace-nowrap text-center text-[clamp(2.1rem,8.5vw,7.6rem)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-foreground"
+            className="block whitespace-nowrap text-center text-[clamp(2.3rem,9.3vw,8.75rem)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-foreground"
           >
             HackArena
           </span>
           <span
             aria-hidden
             style={SERIF}
-            className="absolute -bottom-[0.72em] right-[-0.02em] text-[clamp(2.2rem,6.8vw,6rem)] font-normal leading-none text-primary"
+            className="absolute -bottom-[0.7em] right-[-0.02em] text-[clamp(2.4rem,7.2vw,6.75rem)] font-normal leading-none text-primary"
           >
             2027
           </span>
         </h1>
-        <div className="mt-12 flex items-center justify-end gap-3 sm:mt-20">
+        <div className="mt-11 flex items-center justify-end gap-3 sm:mt-[4.5rem]">
           <span style={SERIF} className="text-sm uppercase tracking-[0.18em] text-foreground sm:text-2xl">
             Pick your <span className="text-primary">stack.</span>
           </span>
@@ -74,18 +74,18 @@ function Banner() {
         </div>
       </div>
 
-      <p style={WIDE} className="mt-7 text-[12px] font-extrabold uppercase tracking-[0.04em] text-foreground sm:text-base">
+      <p style={WIDE} className="mt-5 text-[12px] font-extrabold uppercase tracking-[0.04em] text-foreground sm:text-base">
         Three stages, from your campus to <span className="text-primary">Bangalore</span>
       </p>
 
-      <div className="mx-auto mt-6 grid max-w-3xl grid-cols-2 border-2 border-primary/50 bg-background/40 backdrop-blur">
-        <div className="px-3 py-5 sm:py-7">
-          <div style={WIDE} className="text-2xl font-black leading-none text-foreground sm:text-5xl">19–20 June</div>
-          <div className="mt-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-base">Grand Finale · Bangalore 2027</div>
+      <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 border-2 border-primary/50 bg-background/40 backdrop-blur">
+        <div className="px-3 py-4 sm:py-6">
+          <div style={WIDE} className="text-2xl font-black leading-none text-foreground sm:text-[3.6rem]">19–20 June</div>
+          <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-lg">Grand Finale · Bangalore 2027</div>
         </div>
-        <div className="border-l-2 border-primary/70 px-3 py-5 sm:py-7">
-          <div style={WIDE} className="text-2xl font-black leading-none text-primary sm:text-5xl">{HA.prizePool}</div>
-          <div className="mt-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-base">Cash Prize Pool</div>
+        <div className="border-l-2 border-primary/70 px-3 py-4 sm:py-6">
+          <div style={WIDE} className="text-2xl font-black leading-none text-primary sm:text-[3.6rem]">{HA.prizePool}</div>
+          <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-lg">Cash Prize Pool</div>
         </div>
       </div>
     </div>
@@ -99,7 +99,7 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
   const pill = PHASE_PILL[phase];
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-6 md:pt-36">
+    <section id="top" className="relative overflow-hidden pt-24 pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center md:pt-24 md:pb-10">
       <GridGlow />
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
         <motion.button
@@ -112,7 +112,7 @@ export default function Hero({ phase, titleSponsor }: { phase: HAPhase; titleSpo
           <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
         </motion.button>
 
-        <motion.div {...rise(0.08)} className="mt-9 w-full">
+        <motion.div {...rise(0.08)} className="mt-5 w-full">
           <Banner />
         </motion.div>
 

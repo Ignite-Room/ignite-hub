@@ -16,6 +16,8 @@ export interface Task {
     points: number;
     /** REFERRAL: others complete it through the leader's link. SELF: the leader submits their own proof. */
     kind?: 'REFERRAL' | 'SELF';
+    /** Example of a good proof screenshot, shown to whoever submits. */
+    sampleImageUrl?: string | null;
 }
 
 // Admin/organizer accounts (email OTP) and any account with authenticator-app 2FA
@@ -278,11 +280,11 @@ export const api = {
         return real<(Task & { status: 'ACTIVE' | 'ARCHIVED' | 'DRAFT'; sortOrder: number; submissionCount: number })[]>('/admin/tasks');
     },
 
-    async createTask(data: { key: string; title: string; description: string; instructions?: string; ctaUrl?: string; ctaLabel?: string; fields: Task['fields']; points?: number; kind?: 'REFERRAL' | 'SELF'; status?: 'ACTIVE' | 'ARCHIVED' | 'DRAFT' }) {
+    async createTask(data: { key: string; title: string; description: string; instructions?: string; ctaUrl?: string; ctaLabel?: string; fields: Task['fields']; points?: number; kind?: 'REFERRAL' | 'SELF'; sampleImageUrl?: string | null; status?: 'ACTIVE' | 'ARCHIVED' | 'DRAFT' }) {
         return real<Task>('/admin/tasks', { method: 'POST', body: JSON.stringify(data) });
     },
 
-    async updateTask(id: string, data: Partial<{ title: string; description: string; instructions: string; ctaUrl: string; ctaLabel: string; fields: Task['fields']; points: number; kind: 'REFERRAL' | 'SELF'; status: 'ACTIVE' | 'ARCHIVED' | 'DRAFT'; sortOrder: number }>) {
+    async updateTask(id: string, data: Partial<{ title: string; description: string; instructions: string; ctaUrl: string; ctaLabel: string; fields: Task['fields']; points: number; kind: 'REFERRAL' | 'SELF'; sampleImageUrl: string | null; status: 'ACTIVE' | 'ARCHIVED' | 'DRAFT'; sortOrder: number }>) {
         return real<Task>(`/admin/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
     },
 

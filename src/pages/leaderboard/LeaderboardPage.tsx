@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, Flame, RefreshCw, Star, Users, Award } from 'lucide-react';
@@ -8,7 +8,6 @@ import { useAuth } from '@/lib/auth-context';
 import type { LeaderboardEntry } from '@/lib/mock-api';
 import { useSEO } from '@/hooks/use-seo';
 
-const Logo3DStatic = lazy(() => import('@/components/Logo3DStatic'));
 
 const REFRESH_INTERVAL = 60000;
 
@@ -53,10 +52,6 @@ export default function LeaderboardPage() {
 
     return (
         <div className="min-h-screen bg-background relative overflow-hidden">
-            {/* 3D Logo Background — fixed, non-interactive */}
-            <Suspense fallback={null}>
-                <Logo3DStatic />
-            </Suspense>
 
             {/* Background */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">

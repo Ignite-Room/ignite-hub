@@ -144,6 +144,8 @@ export interface EnquiryConfig {
   phone?: boolean;
   /** Multi-choice "interested in" chips */
   choices?: { label: string; options: string[]; required?: boolean };
+  /** One extra free-text field, saved under its label (e.g. the city for a new chapter). */
+  text?: { label: string; placeholder?: string; required?: boolean };
   messageLabel?: string;
   messagePlaceholder?: string;
   details?: Record<string, string>;
@@ -154,6 +156,7 @@ export interface EnquiryConfig {
 export function EnquiryDrawer({ cfg, open, onClose }: { cfg: EnquiryConfig; open: boolean; onClose: () => void }) {
   const toast = useToast();
   const [f, setF] = useState({ name: '', email: '', phone: '', company: '', role: '', message: '', website: '' });
+  const [extra, setExtra] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [err, setErr] = useState<Record<string, string>>({});
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
@@ -171,6 +174,7 @@ export function EnquiryDrawer({ cfg, open, onClose }: { cfg: EnquiryConfig; open
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Enter a valid email';
     if (cfg.company === 'required' && !f.company.trim()) e.company = 'Required';
     if (cfg.choices?.required && picked.length === 0) e.choices = 'Pick at least one';
+    if (cfg.text?.required && !extra.trim()) e.extra = 'Required';
     setErr(e);
     if (Object.keys(e).length) return;
     setState('sending');
@@ -183,7 +187,7 @@ export function EnquiryDrawer({ cfg, open, onClose }: { cfg: EnquiryConfig; open
         company: f.company.trim() || undefined,
         role: f.role.trim() || undefined,
         message: f.message.trim() || undefined,
-        details: { ...(cfg.details || {}), ...(cfg.choices && picked.length ? { [cfg.choices.label]: picked } : {}) },
+        details: { ...(cfg.details || {}), ...(cfg.choices && picked.length ? { [cfg.choices.label]: picked } : {}), ...(cfg.text && extra.trim() ? { [cfg.text.label]: extra.trim() } : {}) },
         website: f.website,
       });
       setState('done');
@@ -224,6 +228,9 @@ export function EnquiryDrawer({ cfg, open, onClose }: { cfg: EnquiryConfig; open
             {cfg.role && <Field id="enq-role" label="Your role (optional)" value={f.role} onChange={set('role')} maxLength={100} />}
             {cfg.phone !== false && <Field id="enq-phone" label="Phone (optional)" type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" maxLength={20} />}
           </div>
+          {cfg.text && (
+            <Field id="enq-extra" label={cfg.text.label} full value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={cfg.text.placeholder} error={err.extra} maxLength={120} />
+          )}
           {cfg.choices && (
             <div className="field full">
               <label>{cfg.choices.label}</label>

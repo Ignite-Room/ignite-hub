@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Pencil, Archive, ArchiveRestore, Trash2, AlertCircle, Loader2, GripVertical, X } from 'lucide-react';
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2, AlertCircle, Loader2, GripVertical, X, Upload } from 'lucide-react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,8 @@ import { api } from '@/lib/api';
 import { useSEO } from '@/hooks/use-seo';
 
 type AdminTask = Awaited<ReturnType<typeof api.getAdminTasks>>[number];
+
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:3001/api';
 
 const STATUS_STYLE: Record<AdminTask['status'], string> = {
     ACTIVE: 'bg-green-500/10 text-green-400 border-green-500/30',
@@ -25,13 +27,14 @@ interface FormState {
     ctaLabel: string;
     points: number;
     kind: 'REFERRAL' | 'SELF';
+    sampleImageUrl: string;
     fields: { phone: boolean; email: boolean; github: boolean };
     status: AdminTask['status'];
 }
 
 const EMPTY_FORM: FormState = {
     key: '', title: '', description: '', instructions: '', ctaUrl: '', ctaLabel: '',
-    points: 1, kind: 'REFERRAL', fields: { phone: false, email: false, github: false }, status: 'ACTIVE',
+    points: 1, kind: 'REFERRAL', sampleImageUrl: '', fields: { phone: false, email: false, github: false }, status: 'ACTIVE',
 };
 
 const KINDS = [
@@ -49,6 +52,27 @@ export default function TaskBoardAdmin() {
     const [form, setForm] = useState<FormState>(EMPTY_FORM);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
+    const [uploading, setUploading] = useState(false);
+
+    // Sample proof screenshot: uploaded through the website image upload (Cloudinary).
+    const uploadSample = async (file?: File) => {
+        if (!file) return;
+        setUploading(true);
+        setSaveError('');
+        try {
+            const t = localStorage.getItem('ignite_token') || sessionStorage.getItem('ignite_token');
+            const fd = new FormData();
+            fd.append('image', file);
+            const res = await fetch(`${API_BASE}/admin/site/upload`, { method: 'POST', headers: t ? { Authorization: `Bearer ${t}` } : {}, body: fd });
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(res.status === 404 ? 'Image upload goes live with the next backend release.' : j.message || 'Upload failed');
+            setForm((f) => ({ ...f, sampleImageUrl: j.url as string }));
+        } catch (e) {
+            setSaveError(e instanceof Error ? e.message : 'Upload failed');
+        } finally {
+            setUploading(false);
+        }
+    };
 
     const load = () => {
         setLoading(true);
@@ -70,7 +94,7 @@ export default function TaskBoardAdmin() {
         setForm({
             key: task.key, title: task.title, description: task.description,
             instructions: task.instructions || '', ctaUrl: task.ctaUrl || '', ctaLabel: task.ctaLabel || '',
-            points: task.points, kind: task.kind ?? 'REFERRAL', fields: { phone: !!task.fields.phone, email: !!task.fields.email, github: !!task.fields.github },
+            points: task.points, kind: task.kind ?? 'REFERRAL', sampleImageUrl: task.sampleImageUrl || '', fields: { phone: !!task.fields.phone, email: !!task.fields.email, github: !!task.fields.github },
             status: task.status,
         });
         setSaveError('');
@@ -89,6 +113,7 @@ export default function TaskBoardAdmin() {
                 ctaLabel: form.ctaLabel || undefined,
                 points: form.points,
                 kind: form.kind,
+                sampleImageUrl: form.sampleImageUrl || null,
                 fields: form.fields,
                 status: form.status,
             };
@@ -246,6 +271,30 @@ export default function TaskBoardAdmin() {
                                             </button>
                                         ))}
                                     </div>
+                                </div>
+                                <div>
+                                    <Label className="text-sm text-muted-foreground mb-1.5 block">Sample screenshot</Label>
+                                    <p className="text-xs text-muted-foreground mb-2">Shows people what a good proof screenshot looks like before they submit.</p>
+                                    {form.sampleImageUrl ? (
+                                        <div className="flex items-start gap-3">
+                                            <a href={form.sampleImageUrl} target="_blank" rel="noopener noreferrer" className="block w-40 rounded-lg overflow-hidden border border-border/50">
+                                                <img src={form.sampleImageUrl} alt="Sample screenshot" className="w-full h-auto" />
+                                            </a>
+                                            <div className="flex flex-col gap-2">
+                                                <label className="text-xs text-primary cursor-pointer hover:underline">
+                                                    Replace
+                                                    <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { uploadSample(e.target.files?.[0]); e.target.value = ''; }} />
+                                                </label>
+                                                <button type="button" className="text-xs text-destructive text-left hover:underline" onClick={() => setForm({ ...form, sampleImageUrl: '' })}>Remove</button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <label className={`flex items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 px-3 py-4 text-sm text-muted-foreground cursor-pointer hover:border-primary/50 ${uploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                                            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                                            {uploading ? 'Uploading…' : 'Upload a sample screenshot (PNG, JPG or WebP)'}
+                                            <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { uploadSample(e.target.files?.[0]); e.target.value = ''; }} />
+                                        </label>
+                                    )}
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>

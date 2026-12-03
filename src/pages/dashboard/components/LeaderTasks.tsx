@@ -15,7 +15,7 @@ interface Progress { pending: number; verified: number; rejected: number; points
 interface Latest { id: string; status: 'PENDING' | 'VERIFIED' | 'REJECTED'; proofUrl: string | null; notes: string | null; screenshotUrl: string | null; createdAt: string }
 interface MyTask {
     id: string; title: string; description: string; instructions: string | null; ctaUrl: string | null; ctaLabel: string | null;
-    points: number; kind: 'REFERRAL' | 'SELF'; progress: Progress; latest: Latest | null;
+    points: number; kind: 'REFERRAL' | 'SELF'; sampleImageUrl?: string | null; progress: Progress; latest: Latest | null;
 }
 
 const token = () => localStorage.getItem('ignite_token') || sessionStorage.getItem('ignite_token');
@@ -51,6 +51,12 @@ function ProofForm({ task, onDone }: { task: MyTask; onDone: () => void }) {
 
     return (
         <form onSubmit={submit} className="mt-3 space-y-2.5 rounded-md border border-border/40 bg-background/50 p-3">
+            {task.sampleImageUrl && (
+                <a href={task.sampleImageUrl} target="_blank" rel="noopener noreferrer" className="block">
+                    <span className="text-xs text-muted-foreground">Example of good proof:</span>
+                    <img src={task.sampleImageUrl} alt={`Example proof for ${task.title}`} className="mt-1 max-h-40 w-auto rounded border border-border/40" />
+                </a>
+            )}
             <Input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder="Proof link, e.g. your chapter page or a Drive folder" className="bg-secondary/50 border-border/50 h-9 text-sm" />
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} placeholder="Anything we should know (optional)"
                 className="w-full rounded-md bg-secondary/50 border border-border/50 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50" />

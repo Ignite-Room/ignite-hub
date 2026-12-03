@@ -182,6 +182,14 @@ function TaskCard({ task, ambassadorCode }: { task: Task; ambassadorCode: string
 
                 <div>
                     <Label>Screenshot Proof</Label>
+                    {task.sampleImageUrl && (
+                        <details className="mt-1.5 rounded-md border border-border/50 bg-secondary/20 px-3 py-2">
+                            <summary className="cursor-pointer text-sm text-primary">See an example of a good screenshot</summary>
+                            <a href={task.sampleImageUrl} target="_blank" rel="noopener noreferrer">
+                                <img src={task.sampleImageUrl} alt={`Example proof for ${task.title}`} loading="lazy" className="mt-2 w-full max-h-72 object-contain rounded border border-border/40" />
+                            </a>
+                        </details>
+                    )}
                     {!screenshotPreview ? (
                         <label className="mt-1.5 flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border/60 hover:border-primary/40 transition-colors p-6 cursor-pointer text-center">
                             <Upload className="w-5 h-5 text-muted-foreground" />

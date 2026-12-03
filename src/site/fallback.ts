@@ -37,6 +37,12 @@ export const FALLBACK_EVENTS: SiteEvent[] = [
     facts: [{ label: 'Theme', value: 'Generative & agentic AI' }, { label: 'Zonals', value: 'Delhi, Chandigarh, Mumbai, Hyderabad, Bangalore, Kolkata' }],
   },
   {
+    ...base, id: 'f-iwm', slug: 'ignite-with-mumbai', title: 'Ignite with Mumbai', format: 'City series', cities: ['mumbai'],
+    summary: "The third city of the Ignite with <City> series: an 8-hour build day with Mumbai's builders.",
+    startAt: ist('2026-11-14T09:00:00'), endAt: ist('2026-11-14T18:00:00'), dateLabel: '14 Nov 2026', venue: 'Mumbai', place: 'Mumbai',
+    coverUrl: '/site/photos/mumbai-room.jpg', numbers: [{ value: '8 hrs', label: 'of building' }], facts: [{ label: 'Series', value: 'Ignite with <City>, stop 3' }],
+  },
+  {
     ...base, id: 'f-ctb', slug: 'conquer-the-break', title: 'Conquer the Break', format: 'Fireside chat', cities: ['ncr'],
     summary: 'A fireside chat with Piyush Sharma (@trickymanofficial) to help students plan internships, projects, skills and strategy for their summer break.',
     startAt: ist('2026-03-15T10:00:00'), endAt: ist('2026-03-15T13:00:00'), dateLabel: 'Mar 2026', venue: 'Microsoft Office', place: 'Gurugram',

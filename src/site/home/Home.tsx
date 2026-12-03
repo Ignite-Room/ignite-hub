@@ -139,7 +139,6 @@ function Spotlight({ events }: { events: SiteEvent[] }) {
         cta: ['Open HackArena site', '/hackarena-2027'],
         countdown: haLive() ? haTarget() : undefined,
       },
-      ...ev,
       {
         key: 'ambassadors',
         kicker: 'Program · applications open',
@@ -151,6 +150,18 @@ function Spotlight({ events }: { events: SiteEvent[] }) {
         chips: ['Campus Ambassadors'],
         cta: ['Learn more', '/ambassador'],
       },
+      {
+        key: 'ignite-with-mumbai',
+        kicker: 'City series · Ignite with <City>',
+        title: <>Ignite with <em>Mumbai</em></>,
+        plain: 'Ignite with Mumbai',
+        text: "The third city of the Ignite with <City> series: an 8-hour build day with Mumbai's builders.",
+        meta: '14 Nov 2026 · Mumbai',
+        photo: '/site/photos/mumbai-room.jpg',
+        chips: ['14 Nov 2026', 'Mumbai', '8-hour build day'],
+        cta: ['Event details', '/events/ignite-with-mumbai'],
+      },
+      ...ev,
     ];
   }, [events]);
   const cur = idx < items.length ? idx : 0;

@@ -42,9 +42,23 @@ function CampusCards({ list, onStart }: { list: CampusChapter[]; onStart: () => 
   );
 }
 
+const NEW_CITY: EnquiryConfig = {
+  kind: 'chapter',
+  title: 'Start a chapter in your city',
+  intro: "Tell us which city, and a little about you and the people you'd start it with. We reply within two working days.",
+  text: { label: 'City', placeholder: 'e.g. Pune, Jaipur, Indore', required: true },
+  company: 'optional',
+  phone: true,
+  messageLabel: 'About you and your plans',
+  messagePlaceholder: 'Communities or events you have run, colleges nearby, and what you would do first',
+  details: { Request: 'New city chapter' },
+  submitLabel: 'Send request',
+};
+
 export default function ChaptersPage() {
   useSEO({ title: 'Chapters · Ignite Room', description: "Ignite Room's six city chapters and campus chapters across India.", path: '/chapters' });
   const navigate = useNavigate();
+  const [startCity, setStartCity] = useState(false);
   const events = useSiteEvents().data?.events ?? [];
   const data = useChapters().data;
   useLifts(events.length);
@@ -77,8 +91,16 @@ export default function ChaptersPage() {
               ))}
             </div>
           </div>
+          <div className="card contact-card lift" style={{ marginTop: 24 }}>
+            <div>
+              <h3>Don&apos;t see your city?</h3>
+              <p>Start an Ignite Room chapter there. Tell us about your city and the people you&apos;d build it with, and we&apos;ll help you get it running.</p>
+            </div>
+            <button className="btn btn-accent btn-sm" onClick={() => setStartCity(true)}>Start a chapter in your city</button>
+          </div>
         </div>
       </section>
+      <EnquiryDrawer cfg={NEW_CITY} open={startCity} onClose={() => setStartCity(false)} />
       <section className="block" style={{ paddingTop: 10 }}>
         <div className="wrap">
           <div className="sec-head lift">

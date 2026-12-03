@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Smartphone, ArrowLeft, Flame, Hammer, Bell,
@@ -8,7 +8,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSEO } from '@/hooks/use-seo';
 
-const Logo3DStatic = lazy(() => import('@/components/Logo3DStatic'));
 
 const floatingParticles = [
     { delay: 0, x: '10%', size: 4 },
@@ -76,10 +75,6 @@ export default function AppComingSoon() {
     return (
         <div className="relative min-h-screen bg-background overflow-hidden flex flex-col items-center justify-center px-6 py-24">
 
-            {/* 3D logo background */}
-            <Suspense fallback={null}>
-                <Logo3DStatic />
-            </Suspense>
 
             {/* Background glows */}
             <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-primary/10 rounded-full blur-[160px] pointer-events-none" />
