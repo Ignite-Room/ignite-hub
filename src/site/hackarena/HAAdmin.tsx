@@ -3,8 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import { useSEO } from '@/hooks/use-seo';
-import AppShell, { type ShellNavItem } from '../AppShell';
-import { Workspaces } from '../admin/Workspaces';
+import AppShell from '../AppShell';
+import AdminSide, { ApiPending } from '../admin/AdminSide';
+import { missing } from '../data';
 import { Drawer, Field, I, fmtD, fmtWhen, useToast } from '../ui';
 import {
   CHECKLIST, STAGES, STAGE_LABEL, collegeAbbr, haAdmin, isFacultyRole, isOfficial, needsFacultyCheck, stageIndex,
@@ -67,23 +68,10 @@ export default function HAAdmin() {
   const view = (['colleges', 'messages', 'site'].includes(v || '') ? v : 'overview') as View;
   useSEO({ title: 'HackArena 2027 · Admin | Ignite Room', description: 'HackArena admin', noindex: true });
   const { user } = useAuth();
-  const navigate = useNavigate();
   const q = useColleges();
   const list = q.data?.colleges ?? [];
   const toAction = list.filter((c) => c.stage === 'APPLIED' || FILTERS.verify[1](c)).length;
 
-  const nav: ShellNavItem[] = [
-    { to: BASE, label: 'Overview', icon: <I.grid />, exact: true },
-    { to: `${BASE}/colleges`, label: 'Colleges', icon: <I.school />, badge: toAction || undefined },
-    { to: `${BASE}/messages`, label: 'Messages', icon: <I.bell /> },
-    { to: `${BASE}/site`, label: 'Website', icon: <I.globe /> },
-  ];
-  const top = (
-    <>
-      <Workspaces current="ha" />
-      <div className="ws-title"><b>HackArena 2027</b><small>Colleges, rounds, messages</small></div>
-    </>
-  );
   const titles: Record<View, string> = {
     overview: `Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${user?.name.split(' ')[0] ?? ''}`,
     colleges: 'Colleges', messages: 'Messages to colleges', site: 'HackArena website',
@@ -91,13 +79,14 @@ export default function HAAdmin() {
 
   let content: ReactNode;
   if (q.isLoading && view !== 'site') content = <p className="muted">Loading…</p>;
+  else if (q.isError && missing(q.error)) content = <ApiPending what="HackArena college reviews" />;
   else if (q.isError && view !== 'site') content = <div className="empty"><h3>Couldn't load colleges</h3><p>{(q.error as Error).message}</p></div>;
   else if (view === 'colleges') content = <Colleges list={list} />;
   else if (view === 'messages') content = <Messages />;
   else if (view === 'site') content = <SiteSettings />;
   else content = <Overview list={list} />;
 
-  return <AppShell tag="ADMIN" title={titles[view]} nav={nav} top={top} siteLink="/hackarena-2027">{content}</AppShell>;
+  return <AppShell tag="ADMIN" title={titles[view]} side={<AdminSide badges={{ '/admin/hackarena/colleges': toAction || undefined }} />} siteLink="/hackarena-2027">{content}</AppShell>;
 }
 
 // ── Overview ────────────────────────────────────────────────────────────────

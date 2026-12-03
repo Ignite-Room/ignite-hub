@@ -17,7 +17,9 @@ interface Props {
   tag: string;
   title: ReactNode;
   actions?: ReactNode;
-  nav: ShellNavItem[];
+  nav?: ShellNavItem[];
+  /** Replaces the whole sidebar (the admin pages use the shared AdminSide). */
+  side?: ReactNode;
   /** Rendered between the brand and the nav (workspace switcher, title). */
   top?: ReactNode;
   children: ReactNode;
@@ -25,7 +27,7 @@ interface Props {
 }
 
 /** Sidebar app frame from the design: used for the member dashboard and the admin workspaces. */
-export default function AppShell({ tag, title, actions, nav, top, children, siteLink = '/' }: Props) {
+export default function AppShell({ tag, title, actions, nav = [], side, top, children, siteLink = '/' }: Props) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -43,6 +45,7 @@ export default function AppShell({ tag, title, actions, nav, top, children, site
       <div className="ir" data-theme={theme}>
         <LogoSprite />
         <div id="shell">
+          {side ?? (
           <aside className="side">
             <Link className="brand" to="/" aria-label="Ignite Room home">
               <Logo />
@@ -71,6 +74,7 @@ export default function AppShell({ tag, title, actions, nav, top, children, site
               </div>
             )}
           </aside>
+          )}
           <div className="main2">
             <div className="apptop">
               <h1>{title}</h1>

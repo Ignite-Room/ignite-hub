@@ -4,27 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useSEO } from '@/hooks/use-seo';
 import { req } from '../hackarena/api';
 import { useLifts } from '../ui';
-import { EnquiryDrawer, ICON, Page, PageHero, type EnquiryConfig } from './parts';
-import { CHAPTERS } from '../data';
+import { CHAPTER_LEAD, EnquiryDrawer, ICON, Page, PageHero } from './parts';
+import { haApplyState } from '../data';
 
 // Programs: only programs that exist today, each with a working way in.
 
-const HA_DEADLINE = new Date('2027-01-05T23:59:00+05:30').getTime();
 
 interface Role { id: string; slug: string; title: string; type: string; location: string | null; deadline: string | null }
 
-const LEAD: EnquiryConfig = {
-  kind: 'chapter',
-  title: 'Lead a city chapter',
-  intro: "Tell us which city you'd like to lead and a little about the events you've run. We reply within two working days.",
-  phone: true,
-  company: 'optional',
-  choices: { label: 'City', options: CHAPTERS.map((c) => c.name), required: true },
-  messageLabel: 'About you',
-  messagePlaceholder: 'Communities or events you have run, and what you would do first in your city',
-  details: { Program: 'City Chapter Lead' },
-  submitLabel: 'Send application',
-};
 
 function ProgCard({ icon, title, text, items, status, ok = true, action }: {
   icon: ReactNode; title: string; text: string; items: string[]; status: string; ok?: boolean; action: [string, () => void];
@@ -46,14 +33,14 @@ function ProgCard({ icon, title, text, items, status, ok = true, action }: {
 export default function ProgramsPage() {
   useSEO({
     title: 'Programs · Ignite Room',
-    description: 'Lead your campus, lead your city, host an event, or bring HackArena 2027 to your college.',
+    description: 'Lead your campus, lead your city, or bring HackArena 2027 to your college.',
     path: '/programs',
   });
   const navigate = useNavigate();
   const [lead, setLead] = useState(false);
   const roles = useQuery({ queryKey: ['careers-open'], queryFn: () => req<Role[]>('/careers'), staleTime: 60_000, retry: 1 });
   useLifts(roles.data?.length);
-  const haOpen = Date.now() < HA_DEADLINE;
+  const ha = haApplyState();
 
   return (
     <Page>
@@ -86,16 +73,8 @@ export default function ProgramsPage() {
               title="Host a HackArena campus round"
               text="Faculty and students can apply to run a HackArena 2027 campus round at their college. Sign in, apply, and track every step from your dashboard."
               items={['Campus rounds 10 Feb – 25 Apr 2027', '36-hour grand finale in Bangalore', '₹1.5 Lakh cash prize pool']}
-              status={haOpen ? 'Applications open' : 'Rounds'}
-              action={[haOpen ? 'Apply for your college' : 'HackArena 2027', () => navigate(haOpen ? '/hackarena-2027/apply' : '/hackarena-2027')]}
-            />
-            <ProgCard
-              icon={ICON.cal}
-              title="Host an event"
-              text="Run your hackathon, workshop or meetup on Ignite Room: registrations, tickets, check-in and judging in one place."
-              items={['Apply as an organizer', 'Free and paid events', 'Rounds, evaluators and announcements']}
-              status="Open"
-              action={['Apply as an organizer', () => navigate('/events/organizers/apply')]}
+              status={ha === 'soon' ? 'Opens soon' : ha === 'open' ? 'Applications open' : 'Rounds'}
+              action={[ha === 'open' ? 'Apply for your college' : 'HackArena 2027', () => navigate(ha === 'open' ? '/hackarena-2027/apply' : '/hackarena-2027')]}
             />
             <ProgCard
               icon={ICON.star}
@@ -105,14 +84,6 @@ export default function ProgramsPage() {
               status="Invite only"
               ok={false}
               action={['Inside the room', () => navigate('/founders-room')]}
-            />
-            <ProgCard
-              icon={ICON.people}
-              title="For companies"
-              text="Put your product in front of developers across six city chapters and online, through workshops, hackathons and developer programs."
-              items={['Workshops and hackathons', 'HackArena 2027 partnerships']}
-              status="Open"
-              action={['Work with us', () => navigate('/companies')]}
             />
           </div>
         </div>
@@ -141,7 +112,7 @@ export default function ProgramsPage() {
           <div style={{ marginTop: 20 }}><button className="btn btn-ghost" onClick={() => navigate('/careers')}>All careers</button></div>
         </div>
       </section>
-      <EnquiryDrawer cfg={LEAD} open={lead} onClose={() => setLead(false)} />
+      <EnquiryDrawer cfg={CHAPTER_LEAD} open={lead} onClose={() => setLead(false)} />
     </Page>
   );
 }

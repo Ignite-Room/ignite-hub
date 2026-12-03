@@ -7,6 +7,7 @@ import { useSEO } from '@/hooks/use-seo';
 import { useAuth } from '@/lib/auth-context';
 import { HAError, myRound } from '@/site/hackarena/api';
 import HALayout from '../components/HALayout';
+import { useHAData } from '../api';
 import { Countdown, GhostButton, GridGlow, PrimaryButton } from '../components/bits';
 import { Choice, Consent, EMAIL_RE, PHONE_RE, SelectField, TextField, normPhone } from '../components/fields';
 import { HA, HA_BASE, HA_DATES, HA_ROUND_DATE_MAX, HA_ROUND_DATE_MIN, getPhase, isPreviewMode } from '../config';
@@ -410,24 +411,33 @@ function WhatYoullNeed() {
 export default function HackArenaApply() {
   const phase = getPhase();
   const preview = isPreviewMode();
-  const formOpen = phase === 'open' || preview;
+  // The form opens on its own once the HackArena backend is live.
+  const ha = useHAData();
+  const backendLive = ha.data?.live !== false;
+  const formOpen = (phase === 'open' && backendLive) || preview;
   const { user, loading } = useAuth();
   const mine = useQuery({ queryKey: ['ha-me'], queryFn: myRound.get, enabled: !!user });
   const existing = mine.data?.colleges.find((c) => c.stage !== 'DECLINED');
 
   useSEO({
     title: 'Apply for a campus round · HackArena – 2027 Edition | Ignite Room',
-    description: 'Apply to host a HackArena 2027 campus round at your college. Faculty and students can apply; applications are open 25 November 2026 – 5 January 2027.',
+    description: 'Apply to host a HackArena 2027 campus round at your college. Faculty and students can apply; applications are open 3 December 2026 – 5 January 2027.',
     path: '/hackarena-2027/apply',
     noindex: preview,
   });
 
   let main: ReactNode;
   if (!formOpen) {
-    main = phase === 'pre' ? (
+    main = phase === 'open' && !backendLive ? (
       <div className="rounded-3xl ha-card p-7 md:p-10">
         <Lock className="h-8 w-8 text-primary" />
-        <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications open on 25 November 2026.</h2>
+        <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications are opening very soon.</h2>
+        <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">We&apos;re switching on the application form. Check back in a little while, or follow Ignite Room on Instagram to hear the moment it opens.</p>
+      </div>
+    ) : phase === 'pre' ? (
+      <div className="rounded-3xl ha-card p-7 md:p-10">
+        <Lock className="h-8 w-8 text-primary" />
+        <h2 className="mt-5 font-heading text-2xl md:text-3xl font-semibold">Applications open on 3 December 2026.</h2>
         <p className="mt-3 text-muted-foreground leading-relaxed max-w-xl">The form goes live here at midnight IST.</p>
         <div className="mt-8 max-w-lg"><Countdown target={HA_DATES.applicationsOpen} label="Applications open in" /></div>
       </div>
@@ -462,7 +472,7 @@ export default function HackArenaApply() {
           </h1>
           <p className="mt-4 max-w-2xl text-muted-foreground text-base md:text-lg leading-relaxed">
             Sign in, then fill the application. Anyone can apply: a Dean, HOD, faculty member or student. Every round needs a faculty member&apos;s backing, and we
-            confirm it before approving. Applications are open 25 November 2026 – 5 January 2027.
+            confirm it before approving. Applications are open 3 December 2026 – 5 January 2027.
           </p>
         </div>
       </section>

@@ -2,19 +2,10 @@ import RevealOnScroll from '@/components/design-system/RevealOnScroll';
 import { HA } from '../config';
 import type { HAData } from '../api';
 
-/**
- * Brief: "50 campuses · 3 stages · 36-hour finale · ₹1.5 Lakh. Swap in live counts
- * once colleges are approved." The first cell switches to the real approved count
- * as soon as the sheet reports one.
- */
-export default function StatStrip({ stats }: { stats?: HAData['stats'] }) {
-  const approved = stats?.approvedColleges ?? 0;
-  const live = stats?.liveRounds ?? 0;
-
+/** 50+ campuses · 3 stages · 36-hour finale · ₹1.5 Lakh. No live counts until campus rounds are announced. */
+export default function StatStrip(_props: { stats?: HAData['stats'] }) {
   const items = [
-    approved > 0
-      ? { value: String(approved), label: approved === 1 ? 'College approved' : 'Colleges approved', sub: live > 0 ? `${live} campus round${live === 1 ? '' : 's'} live` : `of ${HA.campusTarget} campuses` }
-      : { value: String(HA.campusTarget), label: 'Campuses across India', sub: 'Applications 25 Nov – 5 Jan' },
+    { value: `${HA.campusTarget}+`, label: 'Campuses across India', sub: 'Applications open till 5 Jan', accent: false },
     { value: '3', label: 'Stages', sub: 'Campus · Prototype · Finale' },
     { value: `${HA.finaleHours}h`, label: 'Grand Finale', sub: `${HA.finaleCity} · 19–20 June 2027` },
     { value: HA.prizePool, label: 'Cash prize pool', sub: 'At the Grand Finale', accent: true },

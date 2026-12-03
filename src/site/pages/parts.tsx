@@ -24,12 +24,12 @@ export const ICON = {
 };
 
 /** Public page frame with the site navigation. */
-export function Page({ children, topbar, tag, nav, cta, mobileExtra }: {
+export function Page({ children, topbar, tag, nav, cta, mobileExtra, coSwitch }: {
   children: ReactNode; topbar?: ReactNode; tag?: string;
-  nav?: { label: string; to: string }[]; cta?: { label: string; to: string }; mobileExtra?: { label: string; to: string }[];
+  nav?: { label: string; to: string }[]; cta?: { label: string; to: string }; mobileExtra?: { label: string; to: string }[]; coSwitch?: { label: string; to: string };
 }) {
   return (
-    <SiteLayout topbar={topbar} tag={tag} nav={nav ?? SITE_NAV} cta={cta ?? SITE_CTA} mobileExtra={mobileExtra ?? SITE_MOBILE_EXTRA}>
+    <SiteLayout topbar={topbar} tag={tag} nav={nav ?? SITE_NAV} cta={cta ?? SITE_CTA} mobileExtra={mobileExtra ?? SITE_MOBILE_EXTRA} coSwitch={coSwitch}>
       {children}
     </SiteLayout>
   );
@@ -246,3 +246,18 @@ export function EnquiryDrawer({ cfg, open, onClose }: { cfg: EnquiryConfig; open
 }
 
 export const CITY_OPTIONS = (Object.keys(CITY) as (keyof typeof CITY)[]);
+
+/** "Lead a city chapter" form, used on the home and programs pages. */
+export const CHAPTER_LEAD: EnquiryConfig = {
+  kind: 'chapter',
+  title: 'Lead a city chapter',
+  intro: "Tell us which city you'd like to lead and a little about the events you've run. We reply within two working days.",
+  phone: true,
+  company: 'optional',
+  choices: { label: 'City', options: CHAPTERS.map((c) => c.name), required: true },
+  messageLabel: 'About you',
+  messagePlaceholder: 'Communities or events you have run, and what you would do first in your city',
+  details: { Program: 'City Chapter Lead' },
+  submitLabel: 'Send application',
+};
+

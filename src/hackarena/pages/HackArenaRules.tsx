@@ -156,7 +156,7 @@ export default function HackArenaRules() {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {[
-              ['Applications', '25 Nov 2026 – 5 Jan 2027'],
+              ['Applications', '3 Dec 2026 – 5 Jan 2027'],
               ['Campus rounds', '10 Feb – 25 Apr 2027'],
               ['Grand Finale', '19–20 June 2027 · Bangalore'],
               ['Prize pool', '₹1.5 Lakh cash'],

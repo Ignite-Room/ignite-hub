@@ -53,6 +53,8 @@ export interface HAData {
   finalists: Finalist[];
   stats: { approvedColleges: number; liveRounds: number };
   updatedAt?: string;
+  /** False until the HackArena backend is deployed (its endpoint returns 404). */
+  live?: boolean;
 }
 
 const EMPTY: HAData = {
@@ -71,6 +73,8 @@ async function fetchData(): Promise<HAData> {
   // Campuses appear here when Ignite Room approves a college in the admin workspace,
   // and their Register button turns on when the Nymble link is marked live.
   const res = await fetch(`${API_BASE}/hackarena/public`);
+  // Before the HackArena backend is released the endpoint doesn't exist yet: show no campuses.
+  if (res.status === 404) return { ...EMPTY, live: false };
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   return {
@@ -80,6 +84,7 @@ async function fetchData(): Promise<HAData> {
     finalists: [],
     stats: json.stats ?? EMPTY.stats,
     updatedAt: json.updatedAt,
+    live: true,
   };
 }
 

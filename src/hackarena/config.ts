@@ -16,7 +16,7 @@ export const HA_API_URL: string =
 
 /** All dates are IST. */
 export const HA_DATES = {
-  applicationsOpen: new Date('2026-11-25T00:00:00+05:30'),
+  applicationsOpen: new Date('2026-12-03T00:00:00+05:30'),
   applicationsClose: new Date('2027-01-05T23:59:59+05:30'),
   roundsStart: new Date('2027-02-10T00:00:00+05:30'),
   roundsEnd: new Date('2027-04-25T23:59:59+05:30'),
@@ -53,7 +53,7 @@ export type HAPhase = 'pre' | 'open' | 'closed' | 'rounds' | 'finale' | 'done';
 
 /**
  * Where the programme is right now. `?preview=1` on any HackArena URL forces the
- * application form open so the team can test the pipeline before 25 Nov.
+ * application form open so the team can test the pipeline before 5 Dec.
  */
 export function getPhase(now: Date = new Date()): HAPhase {
   const t = now.getTime();

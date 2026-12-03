@@ -32,7 +32,7 @@ export const STAGES = [
 ] as const;
 
 export const KEY_DATES = [
-  { date: '25 Nov 2026 – 5 Jan 2027', title: 'College applications', body: 'Anyone can apply (faculty or student) after signing in at igniteroom.in/hackarena-2027.' },
+  { date: '3 Dec 2026 – 5 Jan 2027', title: 'College applications', body: 'Anyone can apply (faculty or student) after signing in at igniteroom.in/hackarena-2027.' },
   { date: '10 Feb – 25 Apr 2027', title: 'Campus rounds', body: 'Each college picks its own date in this window.' },
   { date: 'Same day as each round', title: 'Shortlist announced', body: '20% of checked-in teams, up to 20 per college.' },
   { date: 'Within 2 days of each round', title: 'Recap, report & feedback', body: 'Recap reels, event report and feedback form from the college.' },
@@ -51,7 +51,7 @@ export const RULEBOOK = {
     { label: 'Stage 3', title: 'Grand Finale', body: '36-hour finale for teams selected by Ignite Room.', when: '19–20 June 2027 · Bangalore' },
   ],
   keyDates: [
-    { milestone: 'College SPOC applications', date: '25 November 2026 – 5 January 2027', note: 'at igniteroom.in/hackarena-2027' },
+    { milestone: 'College SPOC applications', date: '3 December 2026 – 5 January 2027', note: 'at igniteroom.in/hackarena-2027' },
     { milestone: 'Campus round window', date: '10 February – 25 April 2027', note: 'each college picks its date within this window' },
     { milestone: 'Shortlist announcement', date: 'Same day', note: "as the college's campus round" },
     { milestone: 'Recap reels, event report & feedback form', date: 'Within 2 days', note: 'of the campus round' },
@@ -60,7 +60,7 @@ export const RULEBOOK = {
   ],
   noCommonTimeline: "Every college's shortlisted teams get their own 5-day window, counted from that college's campus round, not a single national date.",
   joinSteps: [
-    { title: 'Apply on the website.', body: 'Submit the college application at igniteroom.in/hackarena-2027 between 25 November 2026 and 5 January 2027.' },
+    { title: 'Apply on the website.', body: 'Submit the college application at igniteroom.in/hackarena-2027 between 3 December 2026 and 5 January 2027.' },
     { title: 'Name two coordinators.', body: 'A Faculty SPOC (Dean, Faculty Coordinator or HOD) and a Student Coordinator for HackArena.' },
     { title: 'Get approval from Ignite Room.', body: 'Ignite Room reviews the application and approves the college.' },
     { title: "Create the college's private page on Nymble.", body: 'After approval, the college sets up its own private HackArena page on Nymble for registrations, check-in and submissions.' },
@@ -129,7 +129,7 @@ export const RULEBOOK = {
   reporting: ['Recap reels', 'Event report', 'Feedback form'],
   certificates: 'Certificates will be given.',
   checklist: [
-    'Applied at igniteroom.in/hackarena-2027 between 25 Nov 2026 and 5 Jan 2027',
+    'Applied at igniteroom.in/hackarena-2027 between 3 Dec 2026 and 5 Jan 2027',
     'Faculty SPOC (Dean / Faculty Coordinator / HOD) and Student Coordinator named',
     'Approval received from Ignite Room',
     'Private college page created on Nymble for registrations, check-in and submissions',
@@ -199,7 +199,7 @@ export const FAQ_COLLEGES = (contactEmail: string): FaqItem[] => [
     q: 'Who can apply for a college?',
     a: 'Anyone with an Ignite Room account: a Dean, HOD, faculty member or student. Sign in and apply at igniteroom.in/hackarena-2027. Every round needs a Faculty SPOC, so if a student applies, we confirm faculty backing with the college before approving.',
   },
-  { q: 'When can colleges apply?', a: '25 November 2026 to 5 January 2027.' },
+  { q: 'When can colleges apply?', a: '3 December 2026 to 5 January 2027.' },
   {
     q: 'Does Ignite Room fund the campus round?',
     a: 'No. The campus round is a simple idea-pitching round, hosted entirely by the college.',

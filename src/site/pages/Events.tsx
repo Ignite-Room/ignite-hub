@@ -108,7 +108,6 @@ export default function EventsPage() {
             </div>
             <div className="tagrow">
               <a className="btn btn-ghost btn-sm" href="https://luma.com/igniteroom.india" target="_blank" rel="noopener noreferrer">Ignite Room on Luma ↗</a>
-              <button className="btn btn-ghost btn-sm" onClick={() => navigate('/events/organizers/apply')}>Host an event with us</button>
             </div>
           </div>
         </div>

@@ -145,14 +145,17 @@ export default function AccountPage() {
                             to={isAmbassador ? '/ambassador/dashboard' : '/ambassador/apply'}
                             cta="Apply now"
                         />
-                        <ProgramCard
-                            icon={Rocket}
-                            title="Organizer Program"
-                            description="Host your own hackathons, workshops, and meetups."
-                            status={user?.partnerStatus ?? undefined}
-                            to={isPartner ? '/events/organizer' : '/events/organizers/apply'}
-                            cta="Apply now"
-                        />
+                        {/* Public organizer sign-ups are closed; existing organizers keep their link. */}
+                        {isPartner && (
+                            <ProgramCard
+                                icon={Rocket}
+                                title="Organizer Program"
+                                description="Manage your hackathons, workshops, and meetups."
+                                status={user?.partnerStatus ?? undefined}
+                                to="/events/organizer"
+                                cta="Open"
+                            />
+                        )}
                     </motion.div>
 
                     {/* Tabs */}

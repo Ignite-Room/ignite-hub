@@ -1218,3 +1218,8 @@
 .ir[data-theme="light"] .book .card{background:var(--surface)}
 .ir[data-theme="light"] .copy{background:var(--surface2)}
 .ir[data-theme="light"] .tgrid .th.t1 b{color:var(--accent)}
+/* Home headline: two lines on wide screens, natural wrapping below that */
+@media (min-width:1180px){
+  .ir .hero h1{max-width:none;font-size:clamp(64px,6.3vw,92px)}
+  .ir .hero h1 .l1{display:block}
+}

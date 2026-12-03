@@ -17,13 +17,13 @@ const SiteHome = lazy(() => import("./site/home/Home"));
 const MyRound = lazy(() => import("./site/hackarena/MyRound"));
 const HAAdmin = lazy(() => import("./site/hackarena/HAAdmin"));
 const SiteAdmin = lazy(() => import("./site/admin/SiteAdmin"));
+const SiteLogin = lazy(() => import("./site/pages/Login"));
 const SiteEvents = lazy(() => import("./site/pages/Events"));
 const SiteEventDetail = lazy(() => import("./site/pages/EventDetail"));
 const SitePrograms = lazy(() => import("./site/pages/Programs"));
 const SiteChapters = lazy(() => import("./site/pages/Chapters"));
 const SiteChapter = lazy(() => import("./site/pages/Chapters").then((m) => ({ default: m.ChapterPage })));
 const SiteFounders = lazy(() => import("./site/pages/Founders"));
-const SiteCompanies = lazy(() => import("./site/pages/Companies"));
 
 // Existing site pages
 // Old landing page (src/pages/Index.tsx) is kept for rollback; "/" now uses src/site/home.
@@ -60,7 +60,6 @@ const MailPage = lazy(() => import("./pages/mail/MailPage"));
 
 // Ambassador platform pages
 import AmbassadorLanding from "./pages/ambassador/AmbassadorLanding";
-import LoginPage from "./pages/auth/LoginPage";
 import AmbassadorApplyPage from "./pages/auth/AmbassadorApplyPage";
 import PendingApprovalPage from "./pages/auth/PendingApprovalPage";
 import SignupGeneralPage from "./pages/auth/SignupGeneralPage";
@@ -160,8 +159,9 @@ const App = () => (
             {/* ── Main Site ─────────────────────────────────────── */}
             <Route path="/" element={<LandingRoute><SiteHome /></LandingRoute>} />
             <Route path="/join-us" element={<JoinUs />} />
-            <Route path="/partners" element={<Navigate to="/companies" replace />} />
-            <Route path="/companies" element={<SiteCompanies />} />
+            {/* For companies is hidden for now; the page is kept in src/site/pages/Companies.tsx. */}
+            <Route path="/partners" element={<Navigate to="/" replace />} />
+            <Route path="/companies" element={<Navigate to="/" replace />} />
             <Route path="/programs" element={<SitePrograms />} />
             <Route path="/chapters" element={<SiteChapters />} />
             <Route path="/founders-room" element={<SiteFounders />} />
@@ -270,7 +270,7 @@ const App = () => (
 
             {/* Auth — one login for everyone; /ambassador/login is a legacy alias */}
             <Route path="/ambassador/login" element={<Navigate to="/login" replace />} />
-            <Route path="/staff-login" element={<LoginPage variant="staff" />} />
+            <Route path="/staff-login" element={<SiteLogin variant="staff" />} />
             <Route path="/ambassador/apply" element={<AmbassadorApplyPage />} />
             <Route path="/ambassador/signup" element={<Navigate to="/ambassador/apply" replace />} />
             <Route path="/ambassador/pending" element={<PendingApprovalPage />} />
@@ -320,7 +320,7 @@ const App = () => (
             <Route path="/ref/:code" element={<ReferralLanding />} />
 
             {/* General account access — works for anyone, not just ambassadors */}
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<SiteLogin />} />
             <Route path="/signup" element={<SignupGeneralPage />} />
             <Route path="/home" element={
               <ProtectedRoute><HomePage /></ProtectedRoute>

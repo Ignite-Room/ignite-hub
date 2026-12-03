@@ -1,17 +1,20 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSEO } from '@/hooks/use-seo';
-import { SITE_CTA, SITE_MOBILE_EXTRA, SITE_NAV, cityLabel, dateText, day, eventStatus, mon, useSiteEvents, type SiteEvent } from '../data';
+import { HA_APPLY_CLOSES, HA_APPLY_OPENS, haApplyState, SITE_CTA, SITE_MOBILE_EXTRA, SITE_NAV, cityLabel, dateText, day, eventStatus, mon, useSiteEvents, type SiteEvent } from '../data';
 import SiteLayout from '../SiteLayout';
 import { Countdown, useLifts } from '../ui';
+import { CHAPTER_LEAD, EnquiryDrawer } from '../pages/parts';
 import { INDIA } from '../geo';
 
 // Landing page from the design artifact. Everything shown is real: events come from
 // the events API, chapters are the six live chapter pages, and the only community
 // figure is "25,000+ builders". No sample people, leaderboards or made-up numbers.
 
-const HA_DEADLINE = '2027-01-05T23:59:00+05:30';
-const haOpen = () => Date.now() < new Date(HA_DEADLINE).getTime();
+const haState = () => haApplyState();
+/** Before applications open: count down to applications opening; then to the deadline. */
+const haTarget = () => (haState() === 'soon' ? HA_APPLY_OPENS : HA_APPLY_CLOSES);
+const haLive = () => haState() !== 'closed';
 
 /** The six city chapters that have live pages at /chapters/:city. */
 const CHAPTERS: { k: string; name: string; lat: number; lon: number; blurb: string }[] = [
@@ -28,7 +31,7 @@ const ic = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="curren
 const ICON = {
   flag: ic(<path d="M5 21V4M5 4h11l-2 4 2 4H5" />),
   code: ic(<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />),
-  cal: ic(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  pin: ic(<><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>),
 };
 
 /** HackArena 2027 has its own hero row and spotlight slide. */
@@ -44,10 +47,10 @@ function Hero({ events }: { events: SiteEvent[] }) {
       <div className="grid-bg" /><div className="glow a" /><div className="glow b" />
       <div className="wrap">
         <div className="hero-copy">
-          {haOpen() && (
-            <button className="badge" onClick={() => navigate('/hackarena-2027')}><b>OPEN</b> HackArena 2027 · Campus round applications till 5 Jan</button>
+          {haLive() && (
+            <button className="badge" onClick={() => navigate('/hackarena-2027')}>{haState() === 'soon' ? <><b>SOON</b> HackArena 2027 · Campus round applications open soon</> : <><b>OPEN</b> HackArena 2027 · Campus round applications till 5 Jan</>}</button>
           )}
-          <h1>Where India&apos;s developers <em>build</em> in the room.</h1>
+          <h1><span className="l1">Where India&apos;s developers</span> <em>build</em> in the room.</h1>
           <p className="lede">Hackathons, hands-on workshops and city meetups across six chapters. Come for the build night, stay for the people you ship with.</p>
           <div className="hero-ctas">
             <button className="btn btn-primary" onClick={() => navigate('/events')}>Find your next event <Arrow /></button>
@@ -63,7 +66,7 @@ function Hero({ events }: { events: SiteEvent[] }) {
             <div className="ev-row" style={{ cursor: 'pointer' }} onClick={() => navigate('/hackarena-2027')}>
               <div className="datebox"><small>FEB</small><b>10</b></div>
               <div><h4>HackArena · 2027 Edition</h4><p>Campus rounds 10 Feb – 25 Apr · Finale in Bangalore</p></div>
-              <span className={`tag-s${haOpen() ? ' g' : ''}`}>{haOpen() ? 'APPLY' : 'SOON'}</span>
+              <span className={`tag-s${haState() === 'open' ? ' g' : ''}`}>{haState() === 'open' ? 'APPLY' : 'SOON'}</span>
             </div>
             {rows.map((e) => (
               <div key={e.kind + e.id} className="ev-row" style={{ cursor: 'pointer' }} onClick={() => navigate(`/events/${e.slug}`)}>
@@ -74,10 +77,10 @@ function Hero({ events }: { events: SiteEvent[] }) {
             ))}
           </div>
           <div className="stage-col">
-            {haOpen() && (
+            {haLive() && (
               <div className="ui mini float">
-                <div className="k">HackArena applications close in</div>
-                <div style={{ marginTop: 10, transform: 'scale(.62)', transformOrigin: 'left top', width: '161%' }}><Countdown to={HA_DEADLINE} /></div>
+                <div className="k">{haState() === 'soon' ? 'HackArena applications open in' : 'HackArena applications close in'}</div>
+                <div style={{ marginTop: 10, transform: 'scale(.62)', transformOrigin: 'left top', width: '161%' }}><Countdown to={haTarget()} /></div>
               </div>
             )}
           </div>
@@ -134,7 +137,7 @@ function Spotlight({ events }: { events: SiteEvent[] }) {
         photo: '/site/photos/hackarena-finale.jpg',
         chips: ['Campus rounds 10 Feb – 25 Apr', 'Finale 19–20 June · Bangalore'],
         cta: ['Open HackArena site', '/hackarena-2027'],
-        countdown: haOpen() ? HA_DEADLINE : undefined,
+        countdown: haLive() ? haTarget() : undefined,
       },
       ...ev,
       {
@@ -227,12 +230,13 @@ export default function Home() {
   });
   const navigate = useNavigate();
   const { data } = useSiteEvents();
+  const [lead, setLead] = useState(false);
   const events = data?.events ?? [];
   useLifts(events.length);
 
   return (
     <SiteLayout
-      topbar={haOpen() ? <><b>HackArena 2027</b> · Campus round applications open till 5 Jan <button onClick={() => navigate('/hackarena-2027')}>Apply now</button></> : undefined}
+      topbar={haState() === 'soon' ? <><b>HackArena 2027</b> · Campus round applications open soon <button onClick={() => navigate('/hackarena-2027')}>Learn more</button></> : haState() === 'open' ? <><b>HackArena 2027</b> · Campus round applications open till 5 Jan <button onClick={() => navigate('/hackarena-2027')}>Apply now</button></> : undefined}
       nav={SITE_NAV}
       cta={SITE_CTA}
       mobileExtra={SITE_MOBILE_EXTRA}
@@ -268,14 +272,14 @@ export default function Home() {
               <h3>HackArena 2027</h3>
               <p>A national campus hackathon. Faculty and students can apply to host a campus round at their college.</p>
               <ul><li>Campus rounds 10 Feb – 25 Apr 2027</li><li>36-hour Grand Finale in Bangalore</li><li>₹1.5 Lakh cash prize pool</li></ul>
-              <div className="foot"><span className="chip"><span className="dot" />{haOpen() ? 'Applications open' : 'Campus rounds'}</span><button className="btn-link" onClick={() => navigate('/hackarena-2027')}>Open site →</button></div>
+              <div className="foot"><span className="chip"><span className="dot" />{haState() === 'soon' ? 'Applications open soon' : haState() === 'open' ? 'Applications open' : 'Campus rounds'}</span><button className="btn-link" onClick={() => navigate('/hackarena-2027')}>Open site →</button></div>
             </div>
             <div className="card prog">
-              <span className="ic">{ICON.cal}</span>
-              <h3>Host an event</h3>
-              <p>Run your hackathon, workshop or meetup on Ignite Room: registrations, tickets, check-in and judging in one place.</p>
-              <ul><li>Apply as an organizer</li><li>Free and paid events</li><li>Rounds, evaluators and announcements</li></ul>
-              <div className="foot"><span className="chip"><span className="dot" />Open</span><button className="btn-link" onClick={() => navigate('/events/organizers/apply')}>Apply →</button></div>
+              <span className="ic">{ICON.pin}</span>
+              <h3>City Chapter Leads</h3>
+              <p>Own Ignite Room in your city. Run meetups and build days, bring in local partners, and represent Ignite Room in your city.</p>
+              <ul><li>Lead a city-wide team</li><li>Work with venues and partners</li><li>Run events with the Ignite Room team</li></ul>
+              <div className="foot"><span className="chip"><span className="dot" />Open</span><button className="btn-link" onClick={() => setLead(true)}>Apply to lead a city →</button></div>
             </div>
           </div>
         </div>
@@ -327,6 +331,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <EnquiryDrawer cfg={CHAPTER_LEAD} open={lead} onClose={() => setLead(false)} />
     </SiteLayout>
   );
 }

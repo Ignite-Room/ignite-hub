@@ -189,7 +189,7 @@ function UpcomingEventsTeaser() {
           Our national hackathon goes to campuses across India. Colleges host
           idea-pitching rounds from 10 Feb to 25 Apr 2027, and the best teams
           meet for a 36-hour Grand Finale in Bangalore with a ₹1.5 Lakh cash
-          prize pool. College applications open 25 Nov 2026.
+          prize pool. College applications open 3 Dec 2026.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">

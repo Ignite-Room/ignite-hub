@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
+import { SHOW_LOGIN } from '@/lib/feature-flags';
 import { Logo, LogoSprite, ThemeButton, useIrTheme } from './ui';
 
 export interface NavItem {
@@ -18,6 +19,8 @@ interface Props {
   cta?: NavItem;
   /** Extra mobile-menu entries after the nav items. */
   mobileExtra?: NavItem[];
+  /** The outlined pill before the main button ("For companies" / "← Community"). */
+  coSwitch?: NavItem;
 }
 
 export function scrollToId(id: string) {
@@ -45,13 +48,14 @@ function NavButton({ item, onDone, current, className }: { item: NavItem; onDone
 }
 
 /** Public page frame: top bar, sticky nav, footer. */
-export default function SiteLayout({ children, topbar, tag, nav, cta, mobileExtra = [] }: Props) {
+export default function SiteLayout({ children, topbar, tag, nav, cta, mobileExtra = [], coSwitch }: Props) {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const { user } = useAuth();
   const theme = useIrTheme();
   const navigate = useNavigate();
-  const account: NavItem = user ? { label: 'Dashboard', to: user.role.toUpperCase() === 'ADMIN' ? '/admin/hackarena' : '/app/hackarena' } : { label: 'Sign in', to: '/login' };
+  // Sign-in links follow SHOW_LOGIN (src/lib/feature-flags.ts); signed-in people always see Dashboard.
+  const account: NavItem | null = user ? { label: 'Dashboard', to: user.role.toUpperCase() === 'ADMIN' ? '/ambassador/admin' : '/app/hackarena' } : SHOW_LOGIN ? { label: 'Sign in', to: '/login' } : null;
 
   useEffect(() => {
     setOpen(false);
@@ -75,7 +79,8 @@ export default function SiteLayout({ children, topbar, tag, nav, cta, mobileExtr
             </nav>
             <div className="nav-cta">
               <ThemeButton />
-              <button type="button" className="co-switch hide-s" onClick={() => navigate(account.to)}>{account.label}</button>
+              {account && <button type="button" className="btn-link hide-s" style={{ padding: '8px 4px', fontSize: 14.5, color: 'var(--muted)' }} onClick={() => navigate(account.to)}>{account.label}</button>}
+              {coSwitch && <NavButton item={coSwitch} className="co-switch hide-s" />}
               {cta && <NavButton item={cta} className="btn btn-primary" />}
             </div>
             <button className="menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -84,7 +89,7 @@ export default function SiteLayout({ children, topbar, tag, nav, cta, mobileExtr
           </div>
           <div className="wrap menu-wrap">
             <div className={`mobile-menu${open ? ' open' : ''}`}>
-              {[...nav, account, ...mobileExtra].map((n) => <NavButton key={n.label} item={n} onDone={() => setOpen(false)} />)}
+              {[...nav, ...(account ? [account] : []), ...mobileExtra].map((n) => <NavButton key={n.label} item={n} onDone={() => setOpen(false)} />)}
             </div>
           </div>
         </header>
@@ -122,12 +127,11 @@ export function SiteFooter() {
           <div>
             <h5>Account</h5>
             <Link to="/hackarena-2027">HackArena 2027</Link>
-            <Link to="/login">Sign in</Link>
-            <Link to="/app/hackarena">Dashboard</Link>
+            {SHOW_LOGIN && <Link to="/login">Sign in</Link>}
+            {SHOW_LOGIN && <Link to="/app/hackarena">Dashboard</Link>}
           </div>
           <div>
             <h5>Company</h5>
-            <Link to="/companies">For companies</Link>
             <Link to="/careers">Careers</Link>
             <Link to="/code-of-conduct">Code of conduct</Link>
             <Link to="/contact">Contact</Link>

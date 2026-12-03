@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSEO } from '@/hooks/use-seo';
-import AppShell, { type ShellNavItem } from '../AppShell';
+import AppShell from '../AppShell';
 import { Drawer, Field, I, fmtWhen, useToast } from '../ui';
 import { req } from '../hackarena/api';
-import { Workspaces } from './Workspaces';
+import AdminSide, { ApiPending } from './AdminSide';
 import {
-  CHAPTERS, CITY, cityLabel, dateText, eventStatus,
+  CHAPTERS, CITY, cityLabel, dateText, eventStatus, missing,
   type CampusChapter, type ChapterPerson, type ChaptersData, type CityKey, type SiteEvent,
 } from '../data';
 
@@ -56,23 +56,12 @@ export default function SiteAdmin() {
   useSEO({ title: 'Website · Admin | Ignite Room', description: 'Website admin', noindex: true });
   const enq = useQuery({ queryKey: ['site-admin-enquiries'], queryFn: siteAdmin.enquiries, refetchOnWindowFocus: true });
   const fresh = (enq.data?.enquiries ?? []).filter((e) => e.status === 'NEW').length;
-  const nav: ShellNavItem[] = [
-    { to: BASE, label: 'Events', icon: <I.cal />, exact: true },
-    { to: `${BASE}/enquiries`, label: 'Enquiries', icon: <I.inbox />, badge: fresh || undefined },
-    { to: `${BASE}/chapters`, label: 'Chapters', icon: <I.pin /> },
-  ];
-  const top = (
-    <>
-      <Workspaces current="site" />
-      <div className="ws-title"><b>igniteroom.in</b><small>Events, enquiries, chapters</small></div>
-    </>
-  );
   const titles: Record<View, string> = { events: 'Events on the website', enquiries: 'Enquiries', chapters: 'Chapters' };
   let content: ReactNode;
   if (view === 'enquiries') content = <Enquiries q={enq} />;
   else if (view === 'chapters') content = <Chapters />;
   else content = <Events />;
-  return <AppShell tag="ADMIN" title={titles[view]} nav={nav} top={top} siteLink={view === 'chapters' ? '/chapters' : '/events'}>{content}</AppShell>;
+  return <AppShell tag="ADMIN" title={titles[view]} side={<AdminSide badges={{ ['/admin/site/enquiries']: fresh || undefined }} />} siteLink={view === 'chapters' ? '/chapters' : '/events'}>{content}</AppShell>;
 }
 
 // ── Events ──────────────────────────────────────────────────────────────────
@@ -148,7 +137,7 @@ function Events() {
           </button>
         ))}
       </div>
-      {q.isLoading ? <p className="muted">Loading…</p> : q.isError ? <div className="empty"><h3>Couldn&apos;t load events</h3><p>{(q.error as Error).message}</p></div> : (
+      {q.isLoading ? <p className="muted">Loading…</p> : q.isError && missing(q.error) ? <ApiPending what="Managing events" /> : q.isError ? <div className="empty"><h3>Couldn&apos;t load events</h3><p>{(q.error as Error).message}</p></div> : (
         <div className="dt">
           <div className="r h" style={{ gridTemplateColumns: cols }}><span>Event</span><span>Date · City</span><span>Status</span><span>Featured</span><span>Website</span><span style={{ textAlign: 'right' }}>Action</span></div>
           {shown.length === 0 && <div className="r" style={{ gridTemplateColumns: '1fr' }}><span className="muted">No events here.</span></div>}
@@ -364,7 +353,7 @@ function Enquiries({ q }: { q: ReturnType<typeof useQuery<{ enquiries: Enquiry[]
           <button aria-pressed={status === 'all'} onClick={() => setStatus('all')}>All</button>
         </div>
       </div>
-      {q.isLoading ? <p className="muted">Loading…</p> : q.isError ? <div className="empty"><h3>Couldn&apos;t load enquiries</h3><p>{(q.error as Error).message}</p></div> : shown.length === 0 ? (
+      {q.isLoading ? <p className="muted">Loading…</p> : q.isError && missing(q.error) ? <ApiPending what="The enquiries inbox" /> : q.isError ? <div className="empty"><h3>Couldn&apos;t load enquiries</h3><p>{(q.error as Error).message}</p></div> : shown.length === 0 ? (
         <div className="empty"><h3>No enquiries here</h3><p>Partner, company, Founder&apos;s Room and chapter requests from the website land here, and are emailed to admin@igniteroom.in.</p></div>
       ) : (
         <div className="dt">
@@ -427,7 +416,7 @@ function Chapters() {
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (q.data) setData(q.data); }, [q.data]);
   const dirty = useMemo(() => JSON.stringify(data) !== JSON.stringify(q.data), [data, q.data]);
-  if (!data) return <p className="muted">{q.isError ? (q.error as Error).message : 'Loading…'}</p>;
+  if (!data) return q.isError && missing(q.error) ? <ApiPending what="Editing chapters" /> : <p className="muted">{q.isError ? (q.error as Error).message : 'Loading…'}</p>;
 
   const setTeam = (city: string, rows: Rows) =>
     setData({ ...data, team: { ...data.team, [city]: rows.map((r) => ({ name: r[0] || '', role: r[1] || '', email: r[2] || '', linkedin: r[3] || '' })) } });

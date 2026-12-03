@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { req } from './hackarena/api';
+import { HAError, req } from './hackarena/api';
+import { FALLBACK_EVENTS } from './fallback';
+
+/** True when the website API (/api/site/*) isn't deployed yet. */
+export const missing = (e: unknown) => e instanceof HAError && e.status === 404;
 
 // Shared data for the public site pages. Chapter descriptions only state things
 // the site already published; events, teams and campus chapters come from the API.
@@ -91,8 +95,30 @@ export const dateText = (e: SiteEvent) => {
 };
 export const cityLabel = (e: SiteEvent) => (e.cities.length > 3 ? 'Across India' : e.cities.map((c) => CITY[c] || c).join(' · ') || 'India');
 
+export async function loadSiteEvents(): Promise<{ events: SiteEvent[]; fallback?: boolean }> {
+  try {
+    return await req<{ events: SiteEvent[] }>('/site/events');
+  } catch (e) {
+    if (!missing(e)) throw e;
+    return { events: FALLBACK_EVENTS, fallback: true };
+  }
+}
+
+export async function loadSiteEvent(slug: string): Promise<{ event: SiteEvent }> {
+  try {
+    return await req<{ event: SiteEvent }>(`/site/events/${encodeURIComponent(slug)}`);
+  } catch (e) {
+    if (!missing(e)) throw e;
+    // Either the event doesn't exist, or the website API isn't deployed yet.
+    const list = await loadSiteEvents();
+    const hit = list.fallback ? list.events.find((x) => x.slug === slug) : undefined;
+    if (hit) return { event: hit };
+    throw e;
+  }
+}
+
 export function useSiteEvents() {
-  return useQuery({ queryKey: ['site-events'], queryFn: () => req<{ events: SiteEvent[] }>('/site/events'), staleTime: 60_000, retry: 1 });
+  return useQuery({ queryKey: ['site-events'], queryFn: loadSiteEvents, staleTime: 60_000, retry: 1 });
 }
 
 // ── Chapters (team + campus chapters from admin) ────────────────────────────
@@ -119,7 +145,28 @@ export interface EnquiryInput {
   details?: Record<string, string | string[] | boolean>;
   website?: string;
 }
-export const sendEnquiry = (body: EnquiryInput) => req<{ ok: true }>('/site/enquiries', { method: 'POST', body });
+const KIND_TITLE: Record<EnquiryKind, string> = {
+  'hackarena-partner': 'HackArena 2027 partnership', companies: 'Ignite Room for companies', 'founders-room': "Founder's Room invite", chapter: 'Chapter enquiry',
+};
+
+/** Saves to the enquiry inbox. Until that API is deployed, it goes through the existing contact form email. */
+export async function sendEnquiry(body: EnquiryInput): Promise<{ ok: true }> {
+  try {
+    return await req<{ ok: true }>('/site/enquiries', { method: 'POST', body });
+  } catch (e) {
+    if (!missing(e)) throw e;
+    if (body.website) return { ok: true }; // honeypot
+    const lines = [
+      `[${KIND_TITLE[body.kind]}]`,
+      body.company && `Company: ${body.company}${body.role ? ` (${body.role})` : ''}`,
+      body.phone && `Phone: ${body.phone}`,
+      ...Object.entries(body.details || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`),
+      body.message && `\n${body.message}`,
+    ].filter(Boolean);
+    await req('/contact', { method: 'POST', body: { name: body.name, email: body.email, message: lines.join('\n').slice(0, 2000) } });
+    return { ok: true };
+  }
+}
 
 // ── Site navigation (shared by every public page in the new design) ─────────
 
@@ -132,4 +179,15 @@ export const SITE_NAV = [
   { label: 'HackArena 2027', to: '/hackarena-2027' },
 ];
 export const SITE_CTA = { label: 'Join', to: '/join-us' };
-export const SITE_MOBILE_EXTRA = [{ label: 'For companies →', to: '/companies' }];
+// 'For companies' is hidden until that page is ready (src/site/pages/Companies.tsx is kept).
+export const SITE_MOBILE_EXTRA: { label: string; to: string }[] = [];
+
+// ── HackArena 2027 campus applications (IST) ────────────────────────────────
+
+export const HA_APPLY_OPENS = '2026-12-03T00:00:00+05:30';
+export const HA_APPLY_CLOSES = '2027-01-05T23:59:00+05:30';
+/** 'soon' before HA_APPLY_OPENS, 'open' until 5 Jan, then 'closed'. */
+export function haApplyState(now = Date.now()): 'soon' | 'open' | 'closed' {
+  if (now < +new Date(HA_APPLY_OPENS)) return 'soon';
+  return now <= +new Date(HA_APPLY_CLOSES) ? 'open' : 'closed';
+}

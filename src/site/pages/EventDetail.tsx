@@ -2,9 +2,9 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useSEO } from '@/hooks/use-seo';
-import { req, HAError } from '../hackarena/api';
+import type { HAError } from '../hackarena/api';
 import { useCopy } from '../ui';
-import { cityLabel, dateText, eventStatus, useSiteEvents, type SiteEvent } from '../data';
+import { cityLabel, dateText, eventStatus, loadSiteEvent, useSiteEvents } from '../data';
 import { Cover, EventCard, Page, StatusPill } from './parts';
 
 // Ticketed events that aren't public yet (organizer/admin previews) still open in the
@@ -27,7 +27,7 @@ export default function EventDetailPage() {
   const copy = useCopy();
   const q = useQuery({
     queryKey: ['site-event', slug],
-    queryFn: () => req<{ event: SiteEvent }>(`/site/events/${encodeURIComponent(slug)}`),
+    queryFn: () => loadSiteEvent(slug),
     retry: (n, err) => (err as HAError).status !== 404 && n < 1,
   });
   const all = useSiteEvents().data?.events ?? [];

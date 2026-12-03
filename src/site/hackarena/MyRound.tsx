@@ -8,6 +8,7 @@ const HA_PATH = '/hackarena-2027';
 const APPLY_PATH = '/hackarena-2027/apply';
 const MY_ROUND_PATH = '/app/hackarena';
 import { CHECKLIST, PUBLIC_STATUS, STAGES, STAGE_LABEL, myRound, needsFacultyCheck, stageIndex, type College } from './api';
+import { haApplyState, missing } from '../data';
 
 // The signed-in member's HackArena campus round, inside their own dashboard.
 // Anyone can apply; there is no separate college login.
@@ -57,8 +58,9 @@ export default function MyRound() {
 
   let content: ReactNode;
   if (q.isLoading) content = <p className="muted">Loading…</p>;
+  else if (q.isError && missing(q.error)) content = <NoApplication appsOpen={false} />;
   else if (q.isError) content = <div className="empty"><h3>Couldn't load your round</h3><p>{(q.error as Error).message}</p></div>;
-  else if (!c) content = <NoApplication appsOpen={q.data?.settings.appsOpen ?? true} />;
+  else if (!c) content = <NoApplication appsOpen={(q.data?.settings.appsOpen ?? true) && haApplyState() === 'open'} />;
   else if (c.stage === 'DECLINED') content = <Declined c={c} appsOpen={q.data?.settings.appsOpen ?? true} />;
   else if (view === 'setup') content = <Setup c={c} />;
   else if (view === 'shortlist') content = <Shortlist c={c} />;
@@ -84,7 +86,7 @@ function NoApplication({ appsOpen }: { appsOpen: boolean }) {
           <h2>Bring HackArena <em>to your campus.</em></h2>
           <p>Faculty or student, anyone can apply to host a campus round between 10 Feb and 25 Apr 2027. We confirm a Dean, HOD or faculty coordinator backs it before approving.</p>
         </div>
-        {appsOpen && <button className="btn btn-accent" onClick={() => navigate(APPLY_PATH)}>Apply for a campus round</button>}
+        {appsOpen ? <button className="btn btn-accent" onClick={() => navigate(APPLY_PATH)}>Apply for a campus round</button> : haApplyState() === 'soon' && <span className="tag-s">Applications open soon</span>}
       </div>
       <div className="panel">
         <header><h2>How it works</h2></header>

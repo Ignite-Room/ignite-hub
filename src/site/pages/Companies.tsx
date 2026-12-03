@@ -76,7 +76,6 @@ const GTM_NAV = [
   { label: 'Pricing', to: '#g-pricing' },
   { label: 'HackArena', to: '#g-hackarena' },
   { label: 'Contact', to: '#g-contact' },
-  { label: 'Community site', to: '/' },
 ];
 
 function istTime(zone: string) {
@@ -98,7 +97,7 @@ export default function CompaniesPage() {
   const cfg: EnquiryConfig = interest ? { ...CALL, details: { 'Asked about': interest } } : CALL;
 
   return (
-    <Page tag="GTM" nav={GTM_NAV} cta={{ label: 'Book a call', to: '#g-contact' }} mobileExtra={[]}>
+    <Page tag="GTM" nav={GTM_NAV} cta={{ label: 'Book a call', to: '#g-contact' }} coSwitch={{ label: '← Community', to: '/' }} mobileExtra={[{ label: '← Ignite Room community', to: '/' }]}>
       <section className="gtm-hero">
         <div className="grid-bg" /><div className="glow a" />
         <div className="wrap" style={{ textAlign: 'center', display: 'grid', gap: 26, justifyItems: 'center', position: 'relative', zIndex: 2 }}>
