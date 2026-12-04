@@ -18,6 +18,10 @@ const MyRound = lazy(() => import("./site/hackarena/MyRound"));
 const HAAdmin = lazy(() => import("./site/hackarena/HAAdmin"));
 const SiteAdmin = lazy(() => import("./site/admin/SiteAdmin"));
 const SiteLogin = lazy(() => import("./site/pages/Login"));
+const SiteSignup = lazy(() => import("./site/pages/Signup"));
+const SiteJoin = lazy(() => import("./site/pages/Join"));
+const SiteLeaders = lazy(() => import("./site/pages/CampusLeaders"));
+const SiteLeaderApply = lazy(() => import("./site/pages/CampusLeaders").then((m) => ({ default: m.CampusLeaderApply })));
 const SiteEvents = lazy(() => import("./site/pages/Events"));
 const SiteEventDetail = lazy(() => import("./site/pages/EventDetail"));
 const SitePrograms = lazy(() => import("./site/pages/Programs"));
@@ -35,7 +39,6 @@ import CodeOfConduct from "./pages/CodeOfConduct";
 import Disclaimer from "./pages/Disclaimer";
 import Accessibility from "./pages/Accessibility";
 import CookiePolicy from "./pages/CookiePolicy";
-import JoinUs from "./pages/JoinUs";
 // Old PartnersPage replaced by /companies (src/site/pages/Companies.tsx).
 import Team from "./pages/Team";
 // Old ChapterDetailPage replaced by src/site/pages/Chapters.tsx.
@@ -59,10 +62,6 @@ const MailConsole = lazy(() => import("./pages/admin/MailConsole"));
 const MailPage = lazy(() => import("./pages/mail/MailPage"));
 
 // Ambassador platform pages
-import AmbassadorLanding from "./pages/ambassador/AmbassadorLanding";
-import AmbassadorApplyPage from "./pages/auth/AmbassadorApplyPage";
-import PendingApprovalPage from "./pages/auth/PendingApprovalPage";
-import SignupGeneralPage from "./pages/auth/SignupGeneralPage";
 import AmbassadorDashboard from "./pages/dashboard/AmbassadorDashboard";
 import ReferralLanding from "./pages/referral/ReferralLanding";
 import LeaderboardPage from "./pages/leaderboard/LeaderboardPage";
@@ -158,7 +157,7 @@ const App = () => (
           <Routes>
             {/* ── Main Site ─────────────────────────────────────── */}
             <Route path="/" element={<LandingRoute><SiteHome /></LandingRoute>} />
-            <Route path="/join-us" element={<JoinUs />} />
+            <Route path="/join-us" element={<SiteJoin />} />
             {/* For companies is hidden for now; the page is kept in src/site/pages/Companies.tsx. */}
             <Route path="/partners" element={<Navigate to="/" replace />} />
             <Route path="/companies" element={<Navigate to="/" replace />} />
@@ -266,14 +265,17 @@ const App = () => (
 
             {/* ── Ambassador Platform (all under /ambassador) ───── */}
             {/* Landing page */}
-            <Route path="/ambassador" element={<AmbassadorLanding />} />
+            {/* Campus Leaders (formerly Campus Ambassadors): /ambassador links keep working */}
+            <Route path="/campus-leaders" element={<SiteLeaders />} />
+            <Route path="/campus-leaders/apply" element={<SiteLeaderApply />} />
+            <Route path="/ambassador" element={<Navigate to="/campus-leaders" replace />} />
 
             {/* Auth — one login for everyone; /ambassador/login is a legacy alias */}
             <Route path="/ambassador/login" element={<Navigate to="/login" replace />} />
             <Route path="/staff-login" element={<SiteLogin variant="staff" />} />
-            <Route path="/ambassador/apply" element={<AmbassadorApplyPage />} />
-            <Route path="/ambassador/signup" element={<Navigate to="/ambassador/apply" replace />} />
-            <Route path="/ambassador/pending" element={<PendingApprovalPage />} />
+            <Route path="/ambassador/apply" element={<Navigate to="/campus-leaders/apply" replace />} />
+            <Route path="/ambassador/signup" element={<Navigate to="/campus-leaders/apply" replace />} />
+            <Route path="/ambassador/pending" element={<Navigate to="/campus-leaders/apply" replace />} />
             <Route path="/ambassador/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* Protected ambassador pages */}
@@ -321,7 +323,7 @@ const App = () => (
 
             {/* General account access — works for anyone, not just ambassadors */}
             <Route path="/login" element={<SiteLogin />} />
-            <Route path="/signup" element={<SignupGeneralPage />} />
+            <Route path="/signup" element={<SiteSignup />} />
             <Route path="/home" element={
               <ProtectedRoute><HomePage /></ProtectedRoute>
             } />

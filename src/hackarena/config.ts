@@ -46,7 +46,7 @@ export const HA = {
     // TODO(confirm): index.html references @igniteroom; add the URL once confirmed.
     x: '',
   },
-  ambassadorUrl: '/ambassador',
+  ambassadorUrl: '/campus-leaders',
 };
 
 export type HAPhase = 'pre' | 'open' | 'closed' | 'rounds' | 'finale' | 'done';

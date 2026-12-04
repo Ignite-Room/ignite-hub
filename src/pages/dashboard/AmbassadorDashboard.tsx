@@ -195,7 +195,7 @@ export default function AmbassadorDashboard() {
                                 </div>
                                 <h1 className="text-xl font-bold text-foreground mb-2">Application under review</h1>
                                 <p className="text-muted-foreground text-sm">
-                                    We're reviewing your Campus Ambassador application. You'll get an email either way; your Ignite Room account works normally in the meantime.
+                                    We're reviewing your Campus Leader application. You'll get an email either way; your Ignite Room account works normally in the meantime.
                                 </p>
                             </>
                         ) : isRejected ? (
@@ -205,16 +205,16 @@ export default function AmbassadorDashboard() {
                                 </div>
                                 <h1 className="text-xl font-bold text-foreground mb-2">Application not approved</h1>
                                 <p className="text-muted-foreground text-sm mb-5">Your last application wasn't approved, but you're welcome to apply again.</p>
-                                <Button asChild><Link to="/ambassador/apply">Reapply</Link></Button>
+                                <Button asChild><Link to="/campus-leaders/apply">Reapply</Link></Button>
                             </>
                         ) : (
                             <>
                                 <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
                                     <Award className="w-7 h-7 text-primary" />
                                 </div>
-                                <h1 className="text-xl font-bold text-foreground mb-2">Join the Campus Ambassador Program</h1>
+                                <h1 className="text-xl font-bold text-foreground mb-2">Become a Campus Leader</h1>
                                 <p className="text-muted-foreground text-sm mb-5">Lead your campus community, run tasks, and unlock exclusive rewards. Your existing account gets upgraded once approved.</p>
-                                <Button asChild><Link to="/ambassador/apply">Apply Now</Link></Button>
+                                <Button asChild><Link to="/campus-leaders/apply">Apply Now</Link></Button>
                             </>
                         )}
                     </div>
@@ -306,7 +306,7 @@ export default function AmbassadorDashboard() {
                             <div className="flex items-center justify-between mb-3">
                                 <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
                                     <Trophy className="w-4 h-4 text-orange-400" />
-                                    Top Ambassadors
+                                    Top Campus Leaders
                                 </h3>
                                 <Link to="/ambassador/leaderboard" className="text-xs text-primary hover:text-primary/80 transition-colors">View all →</Link>
                             </div>

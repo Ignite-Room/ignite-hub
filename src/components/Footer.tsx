@@ -145,11 +145,11 @@ export default function Footer() {
               {SHOW_LOGIN && (
                 <li>
                   <Link
-                    to="/staff-login"
-                    onClick={(e) => handleNavigation('/staff-login', e)}
+                    to="/login"
+                    onClick={(e) => handleNavigation('/login', e)}
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    Organizer &amp; Admin Login
+                    Sign in
                   </Link>
                 </li>
               )}

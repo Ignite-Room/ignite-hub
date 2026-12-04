@@ -6,4 +6,4 @@
  * fixed. The /login, /signup and /staff-login routes still work by direct URL.
  * Set to true to bring every entry point back.
  */
-export const SHOW_LOGIN = false;
+export const SHOW_LOGIN = true;

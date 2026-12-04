@@ -18,7 +18,8 @@ export default function LoginPage({ variant = 'general' }: { variant?: 'general'
   const location = useLocation();
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname;
 
-  const [tab, setTab] = useState<'member' | 'staff'>(variant === 'staff' ? 'staff' : 'member');
+  // One sign-in for everyone (attendees, campus leaders, admins). /staff-login only changes the heading.
+  const tab: 'member' | 'staff' = variant === 'staff' ? 'staff' : 'member';
   const [step, setStep] = useState<'credentials' | 'otp' | 'totp' | 'done'>('credentials');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -150,10 +151,6 @@ export default function LoginPage({ variant = 'general' }: { variant?: 'general'
   } else {
     card = (
       <form className="auth-card" onSubmit={submit} noValidate>
-        <div className="tabs2">
-          <button type="button" aria-pressed={m} onClick={() => setTab('member')}>Member</button>
-          <button type="button" aria-pressed={!m} onClick={() => setTab('staff')}>Team &amp; Admin</button>
-        </div>
         <h1>{m ? <>Welcome <em>back.</em></> : <>Team <em>sign in.</em></>}</h1>
         <p className="muted" style={{ marginTop: -8 }}>{m ? 'Sign in to your Ignite Room account.' : 'For the Ignite Room team and admins.'}</p>
         {errBox}

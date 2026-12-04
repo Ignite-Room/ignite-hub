@@ -35,8 +35,8 @@ function CampusCards({ list, onStart }: { list: CampusChapter[]; onStart: () => 
       <article className="card campus add">
         <span className="tag-s g">Open</span>
         <h3>Start a campus chapter</h3>
-        <p>Become a Campus Ambassador and bring Ignite Room to your college.</p>
-        <button className="btn btn-ghost btn-sm" onClick={onStart}>Apply as a Campus Ambassador</button>
+        <p>Become a Campus Leader and bring Ignite Room to your college.</p>
+        <button className="btn btn-ghost btn-sm" onClick={onStart}>Apply as a Campus Leader</button>
       </article>
     </>
   );
@@ -106,9 +106,9 @@ export default function ChaptersPage() {
           <div className="sec-head lift">
             <span className="eyebrow">Campus chapters</span>
             <h2>Ignite Room, <em>on campus</em>.</h2>
-            <p className="lede">Student-run chapters inside colleges, led by Campus Ambassadors and backed by the nearest city chapter.</p>
+            <p className="lede">Student-run chapters inside colleges, led by Campus Leaders and backed by the nearest city chapter.</p>
           </div>
-          <div className="campus-grid"><CampusCards list={data?.campus ?? []} onStart={() => navigate('/ambassador')} /></div>
+          <div className="campus-grid"><CampusCards list={data?.campus ?? []} onStart={() => navigate('/campus-leaders')} /></div>
         </div>
       </section>
     </Page>
@@ -200,7 +200,7 @@ export function ChapterPage() {
       <section className="block" style={{ paddingTop: 20 }}>
         <div className="wrap">
           <div className="sec-head lift"><span className="eyebrow">Campus chapters</span><h2>On campus in <em>{c.name}</em>.</h2></div>
-          <div className="campus-grid"><CampusCards list={camp} onStart={() => navigate('/ambassador')} /></div>
+          <div className="campus-grid"><CampusCards list={camp} onStart={() => navigate('/campus-leaders')} /></div>
         </div>
       </section>
       <EnquiryDrawer cfg={leadCfg(c)} open={join} onClose={() => setJoin(false)} />

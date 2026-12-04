@@ -43,11 +43,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         ],
     },
     {
-        label: 'Ambassador Program',
+        label: 'Campus Leaders',
         items: [
             { label: 'Applications', to: '/ambassador/admin?tab=applications', icon: Users },
             { label: 'Submissions', to: '/ambassador/admin?tab=submissions', icon: FileCheck },
-            { label: 'Ambassadors', to: '/ambassador/admin?tab=ambassadors', icon: Building2 },
+            { label: 'Campus Leaders', to: '/ambassador/admin?tab=ambassadors', icon: Building2 },
             { label: 'Leaderboard', to: '/ambassador/admin?tab=leaderboard', icon: Trophy },
             { label: 'Task Board', to: '/ambassador/admin/tasks', icon: ListChecks },
             { label: 'External Verification', to: '/ambassador/admin/external-verification', icon: ShieldCheck },
@@ -76,7 +76,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'Communications',
         items: [
             { label: 'Mail Center', to: '/ambassador/admin/mail', icon: Send },
-            { label: 'Ambassador mailing', to: '/ambassador/admin?tab=mailing', icon: Mail },
+            { label: 'Campus Leader mailing', to: '/ambassador/admin?tab=mailing', icon: Mail },
         ],
     },
 ];

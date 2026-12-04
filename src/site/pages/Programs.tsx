@@ -54,11 +54,11 @@ export default function ProgramsPage() {
           <div className="prog-grid">
             <ProgCard
               icon={ICON.flag}
-              title="Campus Ambassadors"
+              title="Campus Leaders"
               text="Bring Ignite Room to your college. Spearhead events and workshops, and lead your campus chapter."
               items={['Lead events, workshops and initiatives', 'Connect with top students, mentors and industry experts', 'Merch, certificates and premium resources']}
               status="Open"
-              action={['Apply as an ambassador', () => navigate('/ambassador')]}
+              action={['Apply as a Campus Leader', () => navigate('/campus-leaders')]}
             />
             <ProgCard
               icon={ICON.pin}
@@ -94,7 +94,7 @@ export default function ProgramsPage() {
           <div className="sec-head lift">
             <span className="eyebrow">Careers at Ignite Room</span>
             <h2>Build something people <em>actually use</em>.</h2>
-            <p className="lede">{roles.data?.length ? 'Open roles right now. Each one takes you to its application.' : 'No open roles right now. Chapter Leads and Campus Ambassadors are first in line when there are.'}</p>
+            <p className="lede">{roles.data?.length ? 'Open roles right now. Each one takes you to its application.' : 'No open roles right now. Chapter Leads and Campus Leaders are first in line when there are.'}</p>
           </div>
           {roles.data && roles.data.length > 0 && (
             <div className="ptable car lift">

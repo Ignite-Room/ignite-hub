@@ -144,11 +144,11 @@ function Spotlight({ events }: { events: SiteEvent[] }) {
         kicker: 'Program · applications open',
         title: <>Lead your <em>campus</em></>,
         plain: 'Lead your campus',
-        text: 'Become a Campus Ambassador: spearhead events and workshops on your campus, and connect with top students, mentors and industry experts.',
-        meta: 'Campus Ambassador Program',
+        text: 'Become a Campus Leader: run events and workshops on your campus, complete tasks for points, and connect with top students, mentors and industry experts.',
+        meta: 'Campus Leaders',
         photo: '/site/photos/masters-union-session.jpg',
-        chips: ['Campus Ambassadors'],
-        cta: ['Learn more', '/ambassador'],
+        chips: ['Campus Leaders'],
+        cta: ['Learn more', '/campus-leaders'],
       },
       {
         key: 'ignite-with-mumbai',
@@ -273,10 +273,10 @@ export default function Home() {
           <div className="prog-grid">
             <div className="card prog">
               <span className="ic">{ICON.flag}</span>
-              <h3>Campus Ambassadors</h3>
+              <h3>Campus Leaders</h3>
               <p>Bring Ignite Room to your college and lead it on your campus.</p>
               <ul><li>Spearhead events, workshops and initiatives</li><li>Connect with top students, mentors and industry experts</li><li>Merch, certificates and premium resources</li></ul>
-              <div className="foot"><span className="chip"><span className="dot" />Open</span><button className="btn-link" onClick={() => navigate('/ambassador')}>Learn more →</button></div>
+              <div className="foot"><span className="chip"><span className="dot" />Open</span><button className="btn-link" onClick={() => navigate('/campus-leaders')}>Learn more →</button></div>
             </div>
             <div className="card prog">
               <span className="ic">{ICON.code}</span>
