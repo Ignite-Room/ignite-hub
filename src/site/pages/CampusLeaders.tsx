@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { useSEO } from '@/hooks/use-seo';
 import { useAuth } from '@/lib/auth-context';
-import { req } from '../hackarena/api';
 import { Field, useLifts } from '../ui';
 import { Arrow, ICON, Page, PageHero } from './parts';
 
@@ -13,9 +11,7 @@ import { Arrow, ICON, Page, PageHero } from './parts';
 
 export const LEADERS_PATH = '/campus-leaders';
 const APPLY_PATH = `${LEADERS_PATH}/apply`;
-const DASHBOARD = '/ambassador/dashboard';
-
-interface PublicTask { id: string; title: string; description: string; points: number }
+const DASHBOARD = '/home/tasks';
 
 const PERKS = [
   { ic: ICON.flag, h: 'Lead your campus', p: 'Run Ignite Room on your campus: events, workshops and the community around them.' },
@@ -43,8 +39,7 @@ export default function CampusLeadersPage() {
   useSEO({ title: 'Campus Leaders · Ignite Room', description: 'Lead Ignite Room at your college. Sign in, apply, complete tasks and earn points as a Campus Leader.', path: LEADERS_PATH });
   const navigate = useNavigate();
   const { user } = useAuth();
-  const tasks = useQuery({ queryKey: ['public-tasks'], queryFn: () => req<PublicTask[]>('/tasks'), staleTime: 60_000, retry: 1 });
-  useLifts(tasks.data?.length);
+  useLifts(1);
   const approved = user?.role === 'AMBASSADOR' && user.accountStatus === 'APPROVED';
 
   return (
@@ -80,23 +75,17 @@ export default function CampusLeadersPage() {
         </div>
       </section>
 
-      {(tasks.data?.length ?? 0) > 0 && (
-        <section className="block" style={{ paddingTop: 10 }}>
-          <div className="wrap">
-            <div className="sec-head lift"><span className="eyebrow">Open tasks</span><h2>What leaders are <em>working on</em>.</h2><p className="lede">A few of the tasks open right now. Approved leaders see every task, with points, in their dashboard.</p></div>
-            <div className="prog-grid">
-              {tasks.data!.slice(0, 6).map((t) => (
-                <article key={t.id} className="card prog lift">
-                  <div className="ic">{ICON.check}</div>
-                  <h3>{t.title}</h3>
-                  <p>{t.description}</p>
-                  <div className="foot"><span className="muted">Task</span><span className="tag-s g">{t.points} pt{t.points === 1 ? '' : 's'}</span></div>
-                </article>
-              ))}
+      <section className="block" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="card contact-card lift">
+            <div>
+              <h3>Tasks are for approved Campus Leaders</h3>
+              <p>Once you&apos;re approved, your dashboard shows every task with its points: some you complete yourself and send proof, others you share with your campus.</p>
             </div>
+            <button className="btn btn-ghost btn-sm" onClick={() => navigate(approved ? '/home/tasks' : APPLY_PATH)}>{approved ? 'Open your tasks' : 'Apply to get access'}</button>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="block" style={{ paddingTop: 10 }}>
         <div className="wrap" style={{ maxWidth: 900 }}>

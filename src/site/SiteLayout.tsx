@@ -55,7 +55,7 @@ export default function SiteLayout({ children, topbar, tag, nav, cta, mobileExtr
   const theme = useIrTheme();
   const navigate = useNavigate();
   // Sign-in links follow SHOW_LOGIN (src/lib/feature-flags.ts); signed-in people always see Dashboard.
-  const account: NavItem | null = user ? { label: 'Dashboard', to: user.role.toUpperCase() === 'ADMIN' ? '/ambassador/admin' : '/app/hackarena' } : SHOW_LOGIN ? { label: 'Sign in', to: '/login' } : null;
+  const account: NavItem | null = user ? { label: 'Dashboard', to: user.role.toUpperCase() === 'ADMIN' ? '/ambassador/admin' : '/home' } : SHOW_LOGIN ? { label: 'Sign in', to: '/login' } : null;
 
   useEffect(() => {
     setOpen(false);
@@ -128,7 +128,7 @@ export function SiteFooter() {
             <h5>Account</h5>
             <Link to="/hackarena-2027">HackArena 2027</Link>
             {SHOW_LOGIN && <Link to="/login">Sign in</Link>}
-            {SHOW_LOGIN && <Link to="/app/hackarena">Dashboard</Link>}
+            {SHOW_LOGIN && <Link to="/home">Dashboard</Link>}
           </div>
           <div>
             <h5>Company</h5>

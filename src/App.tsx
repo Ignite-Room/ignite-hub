@@ -20,6 +20,7 @@ const SiteAdmin = lazy(() => import("./site/admin/SiteAdmin"));
 const SiteLogin = lazy(() => import("./site/pages/Login"));
 const SiteSignup = lazy(() => import("./site/pages/Signup"));
 const SiteJoin = lazy(() => import("./site/pages/Join"));
+const MemberApp = lazy(() => import("./site/member/MemberApp"));
 const SiteLeaders = lazy(() => import("./site/pages/CampusLeaders"));
 const SiteLeaderApply = lazy(() => import("./site/pages/CampusLeaders").then((m) => ({ default: m.CampusLeaderApply })));
 const SiteEvents = lazy(() => import("./site/pages/Events"));
@@ -31,7 +32,6 @@ const SiteFounders = lazy(() => import("./site/pages/Founders"));
 
 // Existing site pages
 // Old landing page (src/pages/Index.tsx) is kept for rollback; "/" now uses src/site/home.
-import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
@@ -62,7 +62,6 @@ const MailConsole = lazy(() => import("./pages/admin/MailConsole"));
 const MailPage = lazy(() => import("./pages/mail/MailPage"));
 
 // Ambassador platform pages
-import AmbassadorDashboard from "./pages/dashboard/AmbassadorDashboard";
 import ReferralLanding from "./pages/referral/ReferralLanding";
 import LeaderboardPage from "./pages/leaderboard/LeaderboardPage";
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -279,9 +278,7 @@ const App = () => (
             <Route path="/ambassador/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* Protected ambassador pages */}
-            <Route path="/ambassador/dashboard" element={
-              <ProtectedRoute><AmbassadorDashboard /></ProtectedRoute>
-            } />
+            <Route path="/ambassador/dashboard" element={<Navigate to="/home/tasks" replace />} />
             <Route path="/ambassador/profile" element={
               <ProtectedRoute><ProfilePage /></ProtectedRoute>
             } />
@@ -324,9 +321,9 @@ const App = () => (
             {/* General account access — works for anyone, not just ambassadors */}
             <Route path="/login" element={<SiteLogin />} />
             <Route path="/signup" element={<SiteSignup />} />
-            <Route path="/home" element={
-              <ProtectedRoute><HomePage /></ProtectedRoute>
-            } />
+            {/* Signed-in member area (new design); the old HomePage is kept for rollback */}
+            <Route path="/home" element={<ProtectedRoute><MemberApp /></ProtectedRoute>} />
+            <Route path="/home/:view" element={<ProtectedRoute><MemberApp /></ProtectedRoute>} />
             <Route path="/account" element={
               <ProtectedRoute><AccountPage /></ProtectedRoute>
             } />

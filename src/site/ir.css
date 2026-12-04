@@ -1223,3 +1223,11 @@
   .ir .hero h1{max-width:none;font-size:clamp(64px,6.3vw,92px)}
   .ir .hero h1 .l1{display:block}
 }
+/* Sign-in / sign-up fit on one screen */
+.ir .auth{min-height:calc(100svh - 69px)}
+.ir .auth-form{padding:28px 24px}
+.ir .auth-card{gap:14px}
+.ir .auth-card h1{font-size:36px;line-height:1.05}
+.ir .auth-card .field input{padding:10px 14px}
+.ir .auth-card .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.ir .auth-card .two{grid-template-columns:1fr}}

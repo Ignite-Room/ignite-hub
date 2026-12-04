@@ -66,8 +66,10 @@ export default function SignupPage() {
         {error && <p role="alert" style={{ fontSize: 14, color: 'var(--red-soft)', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(255,90,90,.3)', background: 'rgba(255,90,90,.08)' }}>{error}</p>}
         <Field id="su-name" label="Name" value={f.name} onChange={set('name')} error={err.name} autoComplete="name" maxLength={100} />
         <Field id="su-email" label="Email" type="email" value={f.email} onChange={set('email')} error={err.email} placeholder="you@college.edu" autoComplete="email" />
-        <Field id="su-pass" label="Password" type="password" value={f.password} onChange={set('password')} error={err.password} placeholder="At least 8 characters" autoComplete="new-password" />
-        <Field id="su-confirm" label="Confirm password" type="password" value={f.confirm} onChange={set('confirm')} error={err.confirm} autoComplete="new-password" />
+        <div className="two">
+          <Field id="su-pass" label="Password" type="password" value={f.password} onChange={set('password')} error={err.password} placeholder="8+ characters" autoComplete="new-password" />
+          <Field id="su-confirm" label="Confirm password" type="password" value={f.confirm} onChange={set('confirm')} error={err.confirm} autoComplete="new-password" />
+        </div>
         <button className="btn btn-accent" style={{ justifyContent: 'center' }} type="submit" disabled={busy}>{busy ? 'Creating your account…' : 'Create account →'}</button>
         <p className="muted" style={{ fontSize: 14 }}>
           Already have an account? <Link to="/login" state={location.state} style={{ color: 'var(--fg)', fontWeight: 600 }}>Sign in</Link>
