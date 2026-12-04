@@ -1231,3 +1231,7 @@
 .ir .auth-card .field input{padding:10px 14px}
 .ir .auth-card .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:520px){.ir .auth-card .two{grid-template-columns:1fr}}
+/* Keep sidebars and sticky headers working: overflow-x:hidden makes .ir a scroll
+   container, which stops position:sticky from following the page. clip doesn't. */
+.ir{overflow-x:clip}
+.ir .side{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
