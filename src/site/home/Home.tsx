@@ -9,7 +9,8 @@ import { INDIA } from '../geo';
 
 // Landing page from the design artifact. Everything shown is real: events come from
 // the events API, chapters are the six live chapter pages, and the only community
-// figure is "25,000+ builders". No sample people, leaderboards or made-up numbers.
+// figures are the ones the team confirmed: 30,000+ developers, 6 city chapters and
+// 20+ partners. No sample people, leaderboards or made-up numbers.
 
 const haState = () => haApplyState();
 /** Before applications open: count down to applications opening; then to the deadline. */
@@ -59,7 +60,7 @@ function Hero({ events }: { events: SiteEvent[] }) {
         </div>
         <div className="stage">
           <div className="stage-col">
-            <div className="ui mini float"><div className="k">Builders in the community</div><div className="v tnum">25,000+</div></div>
+            <div className="ui mini float"><div className="k">Builders in the community</div><div className="v tnum">30,000+</div></div>
           </div>
           <div className="ui main-ui">
             <div className="ui-bar"><i /><i /><i /><span>igniteroom.in/events</span></div>
@@ -236,7 +237,7 @@ function IndiaMap() {
 export default function Home() {
   useSEO({
     title: 'Ignite Room · Where India’s developers build in the room',
-    description: 'India’s builder community of 25,000+ developers. Hackathons, hands-on workshops and city meetups across six chapters, and HackArena 2027.',
+    description: 'India’s builder community of 30,000+ developers. Hackathons, hands-on workshops and city meetups across six chapters, and HackArena 2027.',
     path: '/',
   });
   const navigate = useNavigate();
@@ -253,6 +254,14 @@ export default function Home() {
       mobileExtra={SITE_MOBILE_EXTRA}
     >
       <Hero events={events} />
+
+      <section className="wrap" aria-label="Ignite Room in numbers" style={{ marginTop: 10 }}>
+        <div className="stats three">
+          <div className="stat"><b>30,000+</b><span>developers in the community</span></div>
+          <div className="stat"><b>6</b><span>city chapters across India</span></div>
+          <div className="stat"><b>20+</b><span>partner brands we&apos;ve built with</span></div>
+        </div>
+      </section>
 
       <section className="block" style={{ paddingTop: 60 }}>
         <div className="wrap">
@@ -332,7 +341,7 @@ export default function Home() {
       <section className="block" style={{ paddingTop: 20 }}>
         <div className="wrap">
           <div className="cta-band">
-            <span className="eyebrow">Join 25,000+ builders</span>
+            <span className="eyebrow">Join 30,000+ builders</span>
             <h2 style={{ marginTop: 18 }}>Pull up a chair. <em>The room&apos;s</em> already building.</h2>
             <p className="lede" style={{ margin: '0 auto 30px' }}>Join the community, say hi to your chapter, and come to your first event.</p>
             <div className="hero-ctas">

@@ -8,7 +8,6 @@ const partners = [
   { name: 'Google Developer Groups', logo: 'gdg.png' },
   { name: 'GeeksforGeeks', logo: 'gfg.png' },
   { name: 'GitHub', logo: 'github.png' },
-  { name: 'MLH', logo: 'mlh.png' },
   { name: 'DevFolio', logo: 'dev.png' },
   { name: 'Daytona', logo: 'daytona.png' },
   { name: "Master's Union", logo: 'mastersunion.png' },

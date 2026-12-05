@@ -137,7 +137,6 @@ const PARTNERS = [
   { name: 'GitHub', logo: 'github.png' },
   { name: 'Google Developer Groups', logo: 'gdg.png' },
   { name: 'GeeksforGeeks', logo: 'gfg.png' },
-  { name: 'MLH', logo: 'mlh.png' },
   { name: 'Devfolio', logo: 'dev.png' },
   { name: 'Daytona', logo: 'daytona.png' },
   { name: 'v0 by Vercel', logo: 'v0vercel.png' },

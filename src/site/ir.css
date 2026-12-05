@@ -1235,3 +1235,8 @@
    container, which stops position:sticky from following the page. clip doesn't. */
 .ir{overflow-x:clip}
 .ir .side{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+/* Home: three-figure stats row */
+.ir .stats.three{grid-template-columns:repeat(3,1fr)}
+.ir .stats.three .stat:nth-child(2){border-right:1px solid var(--line)}
+.ir .stats.three .stat:last-child{border-right:0}
+@media (max-width:620px){.ir .stats.three{grid-template-columns:1fr}.ir .stats.three .stat{border-right:0!important;padding:22px 20px}}

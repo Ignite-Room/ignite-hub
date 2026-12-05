@@ -12,7 +12,6 @@ const partners = [
   { name: 'Google Developer Groups', logo: 'gdg.png' },
   { name: 'GeeksforGeeks', logo: 'gfg.png' },
   { name: 'GitHub', logo: 'github.png' },
-  { name: 'MLH', logo: 'mlh.png' },
   { name: 'DevFolio', logo: 'dev.png' },
   { name: 'Daytona', logo: 'daytona.png' },
   { name: "Master's Union", logo: 'mastersunion.png' },
@@ -24,16 +23,16 @@ const partners = [
 
 const benefits = [
   {
-    title: 'Reach 12,000+ builders',
+    title: 'Reach 30,000+ developers',
     description: 'Get in front of a national, highly engaged community of student developers and hackers.',
   },
   {
     title: 'Co-branded events',
-    description: 'Sponsor or co-host hackathons, workshops, and zonal rounds across our 15+ city chapters.',
+    description: 'Sponsor or co-host hackathons, workshops, and zonal rounds across our 6 city chapters.',
   },
   {
     title: 'Direct hiring pipeline',
-    description: 'Connect with the Ambassador Program and top hackathon performers for internships and roles.',
+    description: 'Connect with Campus Leaders and top hackathon performers for internships and roles.',
   },
 ];
 

@@ -24,7 +24,7 @@ const STEPS = [
 ];
 
 export default function JoinPage() {
-  useSEO({ title: 'Join Ignite Room', description: "Join India's builder community of 25,000+ developers: the WhatsApp community, events and a free account.", path: '/join-us' });
+  useSEO({ title: 'Join Ignite Room', description: "Join India's builder community of 30,000+ developers: the WhatsApp community, events and a free account.", path: '/join-us' });
   const navigate = useNavigate();
   const { user } = useAuth();
   useLifts(1);
@@ -35,7 +35,7 @@ export default function JoinPage() {
         <div className="grid-bg" /><div className="glow a" /><div className="glow b" />
         <div className="wrap">
           <div className="hero-copy">
-            <span className="badge"><b>25,000+</b> builders across India</span>
+            <span className="badge"><b>30,000+</b> builders across India</span>
             <h1>Join <em>Ignite Room</em>.</h1>
             <p className="lede">A community of students, creators and builders. Learn together, ship together, and find the people you build with.</p>
             <div className="hero-ctas">
@@ -69,7 +69,7 @@ export default function JoinPage() {
       <section className="block" style={{ paddingTop: 20 }}>
         <div className="wrap">
           <div className="cta-band">
-            <span className="eyebrow">Join 25,000+ builders</span>
+            <span className="eyebrow">Join 30,000+ builders</span>
             <h2 style={{ marginTop: 18 }}>Pull up a chair. <em>The room&apos;s</em> already building.</h2>
             <p className="lede" style={{ margin: '0 auto 30px' }}>Say hi in the community, find your chapter, and come to your first event.</p>
             <div className="hero-ctas">
